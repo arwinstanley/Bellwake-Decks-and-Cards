@@ -120,10 +120,10 @@ let q,page=0,choosing=false,viewing='';
 let tab='cards';const phone=()=>stage.classList.contains('tall');
 const fresh=()=>({school:'',type:'',rarity:'',ownership:'',mana:-1,newest:false,text:'',sort:'Featured',first:editing?me.cls:''});
 q=fresh();
-const words=c=>[c.name,c.school,c.type,c.rarity,c.target,c.active||'',c.passive||'',...(c.lines||[]),...(c.pl||[]),...(c.al||[])].join(' ').toLowerCase();
+const words=c=>[c.name,c.school,c.type,c.rarity,c.target,c.active||'',c.passive||'',...(c.lines||[]),...(c.pl||[]),...(c.al||[])].join(' ').toLowerCase().replaceAll('’',"'");
 const place=Object.fromEntries(CARDS.map((c,i)=>[c.id,i+FEATURED.length]));FEATURED.forEach((id,i)=>place[id]=i);
 function run(q){
-  const t=q.text.trim().toLowerCase(),seat=c=>q.first?CARDS.indexOf(c)+(c.school===q.first?0:CARDS.length):place[c.id];
+  const t=q.text.trim().toLowerCase().replaceAll('’',"'"),seat=c=>q.first?CARDS.indexOf(c)+(c.school===q.first?0:CARDS.length):place[c.id];
   const found=CARDS.filter(c=>(!q.newest||c.batch===NEWEST)&&(!q.school||c.school===q.school)&&(!q.type||c.type===q.type)&&(!q.rarity||c.rarity===q.rarity)&&q.ownership!=='Missing'&&(q.mana<0||cost(c.id)===q.mana)&&(!t||words(c).includes(t)));
   const order={Name:(a,b)=>a.name<b.name?-1:1,Mana:(a,b)=>cost(a.id)-cost(b.id)||seat(a)-seat(b),School:(a,b)=>SCHOOLS.indexOf(a.school)-SCHOOLS.indexOf(b.school)||seat(a)-seat(b)};
   return found.sort(order[q.sort]||((a,b)=>seat(a)-seat(b)));
