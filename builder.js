@@ -61,7 +61,7 @@ function advice(c){
   if(c.mana>3)out.push('Our approved cards cost 0 to 3 mana. A higher cost needs a very good reason.');
   if(c.mana===0&&/\bdraw|gain \d+ (extra |temporary )?mana/i.test(c.text))out.push('It is free and gives cards or mana. Check it cannot be repeated forever.');
   if(c.type!=='Summon'&&!my&&/^(summon \d+|(grant|give) [^.]*summon health)/i.test(c.text))out.push('A card that simply gives Summon Health is normally a Summon.');
-  if(c.school==='Void'&&/\bsummon (\d|health)/i.test([c.text,c.face,my?c.passive:''].join(' ')))out.push('Void gets no Summon cards at the moment. Try another effect, or another school.');
+  if(c.school==='Void'&&/\bsummon (\d|health)/i.test([c.text,c.face,my?c.passive:''].join(' ')))out.push('Void cards give no Summon Health at the moment. Try another effect, or another school.');
   if(/\b\d+ (burn|weaken|summon)\b/i.test([c.face,my?c.passiveFace:''].join(' ')))out.push('Put the number after the keyword: “Burn 6”, “Summon 12”.');
   if(c.type==='Enchantment'&&!/turn|next|until/i.test(c.text+c.target))out.push('Say how long the Enchantment lasts.');
   if(c.decision.trim()&&!c.decision.includes('?'))out.push('Write the choice as a question.');
