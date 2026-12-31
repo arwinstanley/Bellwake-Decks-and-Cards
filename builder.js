@@ -208,6 +208,14 @@ $('book').onclick=e=>{
   add(c);$('stage').scrollIntoView();toast(a?'Now give it a new name and change it.':`Change what you like, and say why under “Anything still open?”`);
 };
 
+// For the team's review: the same checks and the same printed card that the person saw.
+window.CardMaker={review(row){
+  const c=clean(row),mine=S.cards;S.cards=[c];
+  try{const wrong=[...fitErrors(c),...problems(c)],look=advice(c),pics=[];
+    if(!fitErrors(c).length){const e=drawFace(printable(c));pics.push(e.svg);if(mythic(c))pics.push(drawFace(printable(c),true,e.boundary).svg)}
+    return {wrong,look,pics}}finally{S.cards=mine}
+}};
+
 const start=d=>{let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}accept(d)||accept(old);show()};
 const showPage=()=>{const decks=location.hash==='#collection';$('make').hidden=decks;$('peek').style.visibility=decks?'hidden':'';
   $('toMake').toggleAttribute('aria-current',!decks);$('toDecks').toggleAttribute('aria-current',decks);window.DeckBook.show(decks);scrollTo(0,0)};
