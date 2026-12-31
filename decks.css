@@ -4,8 +4,10 @@
 #decks button{min-height:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:700 21px/1.2 "DM Sans",sans-serif}
 #decks button:disabled{opacity:1}
 #decks :focus-visible{outline:3px solid #2aa0b4;outline-offset:2px}
-.player{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 24px;background:#0b2a40;color:#fff3d9;font-size:15px}
-.player label{display:flex;gap:8px;align-items:center;font-weight:700}.player select{width:auto;color:#3b2119;padding-block:4px}
+.player{display:flex;align-items:center;gap:12px 22px;padding:8px 24px;background:#0b2a40;color:#fff3d9;font-size:16px}#playAs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}#playAs b{font:700 21px/1.2 Eczar,serif}#playAs>span{color:var(--soft)}
+#decks #mySchool{min-height:44px;padding:6px 18px;border:2px solid #d9a24f;border-radius:9px;background:#173f4e;color:var(--cream);font-size:16px;white-space:nowrap}#decks #mySchool:hover{background:#1f5264}
+#decks #bookSub button{display:flex;align-items:center;gap:7px;font-size:inherit}#bookSub button:hover b{text-decoration:underline}#bookSub button .icon:last-child{width:17px;height:17px}
+.chips.schools{display:grid;grid-template-columns:repeat(4,1fr)}#decks .schools .chip{display:flex;align-items:center;justify-content:center;gap:9px}.panel small{color:var(--soft);font-size:18px;line-height:1.35}
 .table{position:relative;overflow:hidden;background:#2a0f0b url(art/table.webp) center/1100px}
 .spread{position:relative}
 .icon{display:inline-block;flex:none;width:28px;height:28px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
@@ -106,7 +108,7 @@ aside h2{display:grid;place-items:center;font-size:48px;color:var(--cream);text-
 #decks .spread:not(.tall) #newOnly{font-size:20px}
 /* phone: its own two screens, Cards and Deck, with a bar at the bottom to change between them */
 .phonecards,.phonebar,#decks .phoneshut{display:none}
-.phone .player{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:8px 12px}.phone .player label{display:grid;gap:2px;font-size:14px}.phone .player select{width:100%;min-height:40px}.phone .player span{display:none}
+.phone .player{justify-content:space-between;padding:8px 12px}.phone #playAs{display:grid;grid-template-columns:auto 1fr;gap:0 9px}.phone #playAs .icon{grid-row:span 2}.phone #playAs>span{font-size:15px}.tall .schools{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important}.tall .panel small{font-size:15px}#decks .tall .schools .chip{gap:6px;padding:4px;font-size:15px}.tall .schools .icon{width:22px;height:22px}
 .table.flat{overflow:visible;background:none;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .tall :is(.cover,.corner,.foot,.key,.peek,.wordbox,.setrule,.mark,.cards,.manas,.pager),.tall.onDeck .pages,.tall:not(.onDeck) aside{display:none!important}
 .tall .pages{min-height:calc(100vh - 64px);padding:10px 12px 24px;background:linear-gradient(#ffe9b8,#f7d99a)}

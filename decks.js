@@ -152,7 +152,7 @@ const slot=i=>`<button class="slot" data-slot="${i}"></button>`,schoolTab=s=>`<b
 const option=(s,now)=>`<option${s===now?' selected':''}>${s}</option>`;
 
 root.innerHTML=`
-<div class="player"><label for="cls">Your class <select id="cls"></select></label><label for="second">Second class <select id="second"></select></label><span>Your class sets card prices. Both decide which Zenith you can use.</span></div>
+<div class="player"><span id="playAs"></span><button id="mySchool" data-school-pick>Change school</button></div>
 <div class="table"><div class="spread" id="bookStage">
  <img class="cover" src="art/book.webp" alt=""><img class="at corner" id="cornerL" alt="" ${box(60,533.3,513.3,952)}><img class="at corner flip" id="cornerR" alt="" ${box(842,533.3,1295.3,952)}>
  <div class="pages">
@@ -189,7 +189,7 @@ root.innerHTML=`
  <span class="at foot close" ${box(1600,1000,1782,1048)}>Close</span><button class="at key" id="closeBook" ${box(1794,1004,1858,1044)}>Esc</button>
  <div class="notice" id="notice" role="status" hidden></div>
  <div class="peek" id="bigCard" hidden></div><div class="wordbox" id="words" hidden></div>
- <div class="shade" id="shade" hidden><div class="panel" id="filterBox" role="dialog" aria-label="Collection filters" hidden></div><div class="panel small" id="askBox" role="dialog" aria-label="Are you sure?" hidden></div></div>
+ <div class="shade" id="shade" hidden><div class="panel" id="filterBox" role="dialog" aria-label="Collection filters" hidden></div><div class="panel" id="schoolBox" role="dialog" aria-label="Choose your school" hidden></div><div class="panel small" id="askBox" role="dialog" aria-label="Are you sure?" hidden></div></div>
  <button class="zoom" id="zoom" aria-label="Close the big card" hidden></button>
 </div></div>
 <nav class="phonebar" id="phonebar" aria-label="Cards or deck"><button data-tab="cards">${icon('search')}<span>Cards</span></button><button data-tab="deck">${icon('')}<span id="deckTab"></span></button></nav>`;
@@ -205,7 +205,7 @@ function refresh(){
   $('details').hidden=!viewing;$('grid').hidden=!!viewing&&!phone();stage.classList.toggle('onDeck',tab==='deck');document.documentElement.classList.toggle('sheet-open',!!viewing&&phone()&&!root.hidden);
   $('bookTitle').textContent=viewing&&!phone()?'Card Details':choosing?'Zeniths':editing?'Deck Builder':'Collection';
   $('bookSub').hidden=!!viewing&&!phone()||choosing;
-  $('bookSub').innerHTML=editing?`${icon(me.cls,INK[me.cls])}<b style="color:${INK[me.cls]}">${me.cls} mage</b>`:`<b>—&nbsp; ${found.length===CARDS.length?CARDS.length+' cards':found.length+' of '+CARDS.length}</b>`;
+  $('bookSub').innerHTML=editing?`<button data-school-pick title="Change school">${icon(me.cls,INK[me.cls])}<b style="color:${INK[me.cls]}">${me.cls} mage</b>${icon('edit',INK[me.cls])}</button>`:`<b>—&nbsp; ${found.length===CARDS.length?CARDS.length+' cards':found.length+' of '+CARDS.length}</b>`;
   if(viewing)drawDetails();if(!viewing||phone())drawGrid(found,pages);
   $('deckList').hidden=!!editing;$('editor').hidden=!editing;
   if(editing)drawEditor();else drawDecks();
@@ -302,7 +302,7 @@ let opener=null;
 const zoom=id=>{$('zoom').innerHTML=`<span class="face">${face(id)}</span>`;$('zoom').hidden=false;$('zoom').focus()};
 function chooseZenith(on){choosing=on;viewing='';q=fresh();if(on)q.rarity='Mythic';tab=on?'cards':'deck';firstPage()}
 function pick(id){if(!editing)inspect(id);else if(choosing)appoint(id);else add(id)}
-const dialogs=()=>[$('filterBox'),$('askBox')],dialogOpen=()=>!$('shade').hidden;
+const dialogs=()=>[$('filterBox'),$('schoolBox'),$('askBox')],dialogOpen=()=>!$('shade').hidden;
 function closeDialogs(){$('shade').hidden=true;for(const d of dialogs())d.hidden=true;$('zoom').hidden=true}
 function closeEditor(){const m=leaveEditor();choosing=false;viewing='';resetView();if(m)notify(m)}
 function back(){
@@ -320,6 +320,12 @@ function drawFilters(){
   const n=run(trial).length;
   openBox($('filterBox'),`<header>${icon('',GOLD_)}<h3>Collection Filters</h3><button class="round shut" data-key="x" data-close aria-label="Close">${icon('close')}</button></header><i class="rule"></i>${groups().map(([t,f,all,vals])=>`<b class="caps">${t}</b><div class="chips">${(all?['',...vals]:vals).map(v=>`<button class="chip${f==='mana'?' small':''}" data-f="${f}" data-v="${v}" aria-pressed="${trial[f]===v}">${v===-1?'All':v===''?all:v}</button>`).join('')}</div>`).join('')}<footer><button class="quiet" id="resetFilters">Reset filters</button><button class="red" id="applyFilters"${n?'':' disabled'}>${n?`Show ${n} Card${n===1?'':'s'}`:'No matches'}</button></footer>`);
 }
+// Which mage the player is: their school sets the prices, and both decide the Zeniths they may use.
+let wish;
+function drawSchools(){
+  const chips=(f,list)=>`<div class="chips schools">${list.map(s=>`<button class="chip" data-w="${f}" data-v="${s}" aria-pressed="${wish[f]===s}">${icon(s)}<span>${s}</span></button>`).join('')}</div>`,same=wish.cls===me.cls&&wish.second===me.second;
+  openBox($('schoolBox'),`<header>${icon('',GOLD_)}<h3>Your School</h3><button class="round shut" data-close aria-label="Close">${icon('close')}</button></header><i class="rule"></i><b class="caps">YOUR SCHOOL</b>${chips('cls',SCHOOLS)}<small>Its cards cost you 1 mana less.</small><b class="caps">SECOND SCHOOL</b>${chips('second',SCHOOLS.filter(s=>s!==wish.cls))}<small>Your Zenith can come from either school, or from Balance. Each school keeps its own decks while the page is open.</small><footer><span></span><button class="red" id="becomeThis">${same?'Keep':'Play as'} ${wish.cls}</button></footer>`);
+}
 function askDelete(){
   const e=entries().find(x=>keyOf(x)===chosen),d=e.draft?e.draft.deck:e.deck;
   openBox($('askBox'),`<header>${icon('',GOLD_)}<h3>${e.draft?'Discard':'Delete'} “${html(d.name)}”?</h3></header><i class="rule"></i><p>${e.draft?e.index>=0?'The saved deck underneath is kept.':'This draft has not been saved as a deck.':'This removes the deck. Your cards are kept.'}</p><footer><button class="teal" data-close>Keep It</button><button class="red" id="yes">${e.draft?'Discard':'Delete'}</button></footer>`);
@@ -333,10 +339,12 @@ root.addEventListener('click',e=>{
   else if(d.plus)add(d.plus);else if(d.minus)remove(d.minus);else if(d.zoom)zoom(d.zoom);
   else if(d.f){trial[d.f]=d.f==='mana'?+d.v:d.v;const y=$('filterBox').scrollTop;drawFilters();$('filterBox').scrollTop=y;$('filterBox').querySelector(`[data-f="${d.f}"][data-v="${d.v}"]`).focus({preventScroll:true})}
   else if(d.tab)goTab(d.tab);else if('shut' in d)inspect('');else if(d.appoint)appoint(d.appoint);
+  else if('schoolPick' in d){wish={...me};drawSchools()}
+  else if(d.w){if(d.w==='cls'&&d.v===wish.second)wish.second=wish.cls;wish[d.w]=d.v;const y=$('schoolBox').scrollTop;drawSchools();$('schoolBox').scrollTop=y;$('schoolBox').querySelector(`[data-w="${d.w}"][data-v="${d.v}"]`).focus({preventScroll:true})}
   else if('close' in d)closeDialogs();
   else ({prev:()=>turn(-1),next:()=>turn(1),filters:()=>{trial={...q};drawFilters()},newOnly:()=>{q.newest=!q.newest;firstPage()},clearAll:()=>resetView(),resetFilters:()=>{Object.assign(trial,{type:'',rarity:'',ownership:'',...(phone()?{mana:-1,sort:'Featured'}:{})});drawFilters()},
     applyFilters:()=>{q=trial;closeDialogs();firstPage()},newDeck:()=>{editing=newDraft(null,{name:freeName('New deck'),chief:chiefOf(me.cls),list:[]});opened=JSON.stringify(editing.deck);tab='cards';resetView();toTop()},
-    equip:()=>{const x=entries().find(x=>keyOf(x)===chosen);if(x.index<0||validate(x.deck))return notify(validate(x.deck)||'Finish this draft before equipping it.');book().selected=x.index;refresh();notify(x.deck.name+' equipped',true)},
+    becomeThis:()=>{if(wish.cls===me.cls&&wish.second===me.second)closeDialogs();else become(wish.cls,wish.second)},equip:()=>{const x=entries().find(x=>keyOf(x)===chosen);if(x.index<0||validate(x.deck))return notify(validate(x.deck)||'Finish this draft before equipping it.');book().selected=x.index;refresh();notify(x.deck.name+' equipped',true)},
     delete:askDelete,back:()=>choosing||viewing?back():closeEditor(),rename:()=>{$('deckName').focus();$('deckName').select()},zenith:()=>chooseZenith(!choosing),saveDeck:save,
     addThis:()=>add(viewing),makeZenith:()=>appoint(viewing),hint:()=>{if(viewing||choosing)back()},closeBook:()=>{if(editing){const m=leaveEditor();viewing='';choosing=false;resetView();if(m)notify(m)}closeDialogs();location.hash='builder'},
     zoom:()=>$('zoom').hidden=true})[t.id]?.();
@@ -387,14 +395,13 @@ addEventListener('keydown',e=>{
 });
 
 // ---- class ----
-function drawPlayer(){$('cls').innerHTML=SCHOOLS.map(s=>option(s,me.cls)).join('');$('second').innerHTML=SCHOOLS.filter(s=>s!==me.cls).map(s=>option(s,me.second)).join('')}
+function drawPlayer(){$('playAs').innerHTML=`${icon(me.cls,tint(me.cls))}<b>${me.cls} mage</b><span>Second school: ${me.second}</span>`}
 function become(cls,second){
   const m=editing?leaveEditor():'';if(second===cls)second=me.cls;me={cls,second};
   try{localStorage.setItem('bellwake-player',JSON.stringify(me))}catch{}
   const b=book();b.decks=b.decks.map(d=>mend(d)||d);for(const d of b.drafts)d.deck=mend(d.deck)||d.deck;
-  closeDialogs();chosen=null;choosing=false;viewing='';drawPlayer();resetView();if(m)notify(m);
+  closeDialogs();chosen=null;choosing=false;viewing='';drawPlayer();resetView();notify(m||`You are now ${/^E/.test(cls)?'an':'a'} ${cls} mage`,!m);
 }
-$('cls').onchange=e=>become(e.target.value,me.second);$('second').onchange=e=>become(me.cls,e.target.value);
 
 // ---- size ----
 function fit(){
