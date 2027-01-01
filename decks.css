@@ -14,7 +14,7 @@
 /* sewn cloth on the pages: honey, brown under the mana, red once chosen. Its stitches repeat and are never stretched */
 .cloth,#decks .honey{border:0 solid;border-image:url(art/frame_honey.webp) 64 fill/21.33px/8px round}.cloth{pointer-events:none}.cloth.brown{border-image-source:url(art/frame_brown.webp)}.spread:has(.details:not([hidden])) .cloth.top1{display:none}
 #decks .honey{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 12px 2px;font:400 25px/1 var(--title);white-space:nowrap}
-#decks .honey:not(:disabled):hover{color:var(--rust);filter:brightness(1.06)}#decks .honey[aria-pressed=true]{border-image-source:url(art/frame_sewnred.webp);color:var(--bright)}
+#decks .honey:not(:disabled):hover{color:var(--rust);filter:brightness(1.06)}#decks .honey[aria-pressed=true],#decks .honey[aria-pressed=true]:hover:not(:disabled){border-image-source:url(art/frame_sewnred.webp);color:var(--bright)}
 #decks .chip[aria-pressed=true]{border-image:url(art/frame_button.webp) 64 fill/21.33px/8px;color:var(--bright)}
 #decks :is(.red,.teal,.chip):not(:disabled):hover{filter:brightness(1.25);color:var(--bright)}#decks :is(.red,.teal,.chip):not(:disabled):active{filter:brightness(.85)}#decks :is(.red,.teal,.chip):disabled{filter:brightness(.62);opacity:.75;color:#f8efdc80}
 /* words and signs without a frame: on paper, on dark ground */
