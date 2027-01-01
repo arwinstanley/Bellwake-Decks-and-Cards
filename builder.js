@@ -154,16 +154,28 @@ async function post(entry){
 }
 const filled=c=>JSON.stringify(record(c));
 function drawSent(){const c=card();$('sent').textContent=!c.sent?'':c.sent===filled(c)?'Saved. The team has this card.':'Changed since you last saved it.'}
+// Whoever types the next card over one that was saved means a second card, not a newer version of the first.
+// The first goes back into the list as it was saved, and the new one counts for itself.
+const other=(c,was)=>!c.id&&key(was.name)!==key(c.name)&&was.face!==String(c.face).trim();
+function part(c,was){
+  const first={...clean(was),uid:c.uid,sent:JSON.stringify(was)};if(!c.id)delete first.id;
+  S.cards.splice(S.cards.indexOf(c),0,first);S.at=S.cards.indexOf(c);delete c.uid;delete c.sent;
+}
 async function send(){
   const c=card();
   if(untouched(c)){toast('This is only the sample. Press New card to make your own.');return}
   if(!c.name.trim()){$('name').focus();toast('Give the card a name first.');return}
-  if(sending)return;sending=true;draw();
+  if(sending)return;
+  const was=c.sent?JSON.parse(c.sent):null,second=was&&other(c,was);if(second){part(c,was);side()}
+  sending=true;draw();
   const missing=[...fitErrors(c),...problems(c)],now=filled(c),uid=c.uid||'c-'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36).padStart(2,'0')).join('');
   try{
     const entry={uid,card:JSON.parse(now),by:c.source.trim(),missing,savedAt:new Date().toISOString()},db=await wait(inbox(),12000);
     if(db)await wait(db.doc('cards/'+uid).set(entry),15000);else await post(entry);
-    c.uid=uid;c.sent=now;keep();toast(missing.length?'Saved. It is not finished yet, so you can come back and save it again.':'Saved. The team has this card now.');
+    c.uid=uid;c.sent=now;keep();
+    // the same name with other words can be either, so the maker says which
+    if(was&&!second&&!c.id&&was.face!==c.face.trim())toast(`Saved as a newer version of ${c.name.trim()}. The one before is replaced.`,'Keep both',()=>{part(c,was);show();send()});
+    else toast(second?`Saved as a card of its own. ${was.name} is still there too.`:missing.length?'Saved. It is not finished yet, so you can come back and save it again.':'Saved. The team has this card now.','New card',()=>$('new').click());
   }catch{store=undefined;sheet(JSON.stringify({cards:[JSON.parse(now)]},null,2)+'\n','The card could not be saved just now. Try again in a moment, or copy it and send it to the team. Your work stays in this browser.')}
   sending=false;draw();
 }
