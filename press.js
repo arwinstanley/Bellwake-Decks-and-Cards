@@ -48,7 +48,7 @@ function wrap(s,sz,maxw,font,limit){
       const [c,tail]=find(j,k-1);let cost=c+(maxw-width)**2;const last=words[j-1];
       if(/[.?!]$/.test(last))cost-=2100;
       if(sticky.includes(last.replace('\u2060','').toLowerCase())||/^\d+$/.test(last))cost+=2700;
-      if(/^\u2060(Summon|Burn|Weaken)$/.test(last)&&/^(\d|that|the)/.test(words[j]))cost+=40000; // a keyword and its number stay together
+      if(/^\u2060(Summon|Burn|Weaken|Flow)$/.test(last)&&/^(\d|that|the)/.test(words[j]))cost+=40000; // a keyword and its number stay together
       if(cost<best[0])best=[cost,[words.slice(i,j).join(' '),...tail]];
     }
     return best;
@@ -57,7 +57,7 @@ function wrap(s,sz,maxw,font,limit){
   return null;
 }
 // Keywords are printed in gold.
-const keyed=s=>s.replace(/\bSummon(?= \d| that\b| the rest\b)|\bBurn\b|\bWeaken(ed)?\b|\bBalanced\b/g,'\u2060$&');
+const keyed=s=>s.replace(/\bSummon(?= \d| that\b| the rest\b)|\bBurn\b|\bWeaken(ed)?\b|\bFlow(?= \d)|\bTangled?\b|\bEbb(?= \d)|\bHemorrhage\b|\bLightning Rod\b|\bBalanced\b/g,'\u2060$&');
 function drawFace(c,hand=false,boundary=0){
   c={...c,face:keyed(c.face),passiveFace:keyed(c.passiveFace||'')};
   const my=c.rarity==='Mythic',eq=my&&!hand,rank=SPIRES.style[c.rarity==='Unranked'?'Common':c.rarity],sch=SPIRES.schools[c.school],tint=sch.tag;
