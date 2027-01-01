@@ -217,7 +217,7 @@ function fill(el,s){
 function refresh(){
   const found=run(q),pages=Math.max(1,Math.ceil(found.length/PER_PAGE));page=Math.min(Math.max(0,page),pages-1);
   const inBook=!!viewing&&!phone(),mage=!!editing&&!choosing;
-  $('details').hidden=!viewing;$('grid').hidden=$('heading').hidden=inBook;$('pageBack').hidden=!inBook;stage.classList.toggle('onDeck',tab==='deck');document.documentElement.classList.toggle('sheet-open',!!viewing&&phone()&&!root.hidden);
+  $('details').hidden=!viewing;$('grid').hidden=$('heading').hidden=inBook;$('pageBack').hidden=!inBook;stage.classList.toggle('onDeck',tab==='deck');document.documentElement.classList.toggle('sheet-open',!!viewing&&phone()&&!root.hidden);backStep();
   $('bookTitle').textContent=choosing?'Zeniths':schoolName(q.school)||'All cards';
   $('bookSub').innerHTML=mage?`<button data-school-pick title="Change school" style="color:${INK[me.cls]}">${icon(me.cls)}<span>${schoolName(me.cls)} mage</span></button>`:found.length===1?'1 card':found.length+' cards';
   for(const b of root.querySelectorAll('[data-school]'))b.setAttribute('aria-pressed',String(b.dataset.school===q.school));
@@ -362,6 +362,13 @@ function covered(){
 // ---- doing ----
 const inspect=id=>{const from=document.activeElement;viewing=id;refresh();if(phone()){$('details').scrollTop=0;if(id){opener=from;$('details').querySelector('[data-shut]').focus({preventScroll:true})}else opener?.focus?.({preventScroll:true})}};
 let opener=null;
+// On a phone an open card fills the screen, so Back closes it. It has a step of its own in the history while it is open.
+let leaving=false;
+function backStep(){
+  const open=!!viewing&&phone()&&!root.hidden,step=!!history.state?.card;
+  if(leaving||open===step)return;if(open)history.pushState({card:true},'');else{leaving=true;history.back()}
+}
+addEventListener('popstate',()=>{if(leaving){leaving=false;backStep()}else if(viewing&&phone()&&!history.state?.card)inspect('')});
 const zoom=id=>{$('zoom').innerHTML=`<span class="face">${face(id)}</span>`;$('zoom').hidden=false;$('zoom').focus();$('zoom').classList.remove('up');if(TOUCH)setTimeout(()=>$('zoom').classList.add('up'),350)}; // no pointer to lift the text with
 function chooseZenith(on){choosing=on;viewing='';q=fresh();if(on)q.rarity='Mythic';tab=on?'cards':'deck';firstPage()}
 function pick(id){if(covered())return;if(!editing)inspect(id);else if(choosing)appoint(id);else add(id)}
