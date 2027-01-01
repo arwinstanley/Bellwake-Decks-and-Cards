@@ -3,7 +3,7 @@
 (()=>{
 const SCHOOLS=['Ember','Tides','Lightning','Blood','Void','Briar','Balance'],SORTS=['Featured','Name','Mana','School'];
 const FEATURED=['Ember-chief','Tides-guard','Undertow','Blood-chief','Void-guard','Briar-chief','PrismaticShift','StaticCharge'];
-const INK={Ember:'#c4431f',Tides:'#0f6f80',Lightning:'#935f00',Blood:'#a81f36',Void:'#6a3da8',Briar:'#3f7a2c',Balance:'#8a5a2c'};
+const INK={Ember:'#8f3216',Tides:'#0b4e5e',Lightning:'#694406',Blood:'#82152b',Void:'#542c7d',Briar:'#29501d',Balance:'#684222'};
 const FOCUS={HighTide:.42};
 const WORDS={Summon:'Gives this much Summon Health. It takes damage before HP and goes away at end of turn.',Burn:'The enemy takes this much damage after enemies attack.',
  Weaken:'The enemy’s attack loses this much power.',Balanced:'You played a Spell card, a Summon card and an Enchantment card this turn.'};
@@ -13,7 +13,7 @@ const by=Object.fromEntries(CARDS.map(c=>[c.id,c])),mythic=id=>by[id].rarity==='
 const tint=s=>CARDS.find(c=>c.school===s).tag;
 const html=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const times=(list,id)=>list.filter(x=>x===id).length,copy=o=>JSON.parse(JSON.stringify(o)),low=s=>s.trim().toLowerCase();
-const root=document.getElementById('decks');
+const root=document.getElementById('decks'),TOUCH=matchMedia('(hover:none)').matches;
 
 // ---- the player ----
 let me={cls:'Ember',second:'Tides'},books={},serial=0;
@@ -85,7 +85,7 @@ function deckError(){
 }
 function status(){
   const e=deckError(),short=DECK_MIN-editing.deck.list.length;
-  if(!e)return {ok:true,text:equippedOpen()&&!dirty()?'Equipped':'Ready to equip'};
+  if(!e)return {ok:true,text:equippedOpen()&&!dirty()?'In use':'Ready to use'};
   return {ok:false,text:e.startsWith('Use at least')?`Add ${short} card${short===1?'':'s'} to finish`:e};
 }
 function keepDraft(){
@@ -106,11 +106,11 @@ function save(){
   let at=b.decks.findIndex(x=>x.id===editing.of);
   if(at<0){b.decks.push({id:++serial});at=b.decks.length-1}
   b.decks[at]={id:b.decks[at].id,...copy(d)};b.selected=at;dropDraft(editing.id);
-  editing=null;chosen=null;choosing=false;viewing='';tab='deck';resetView();notify(`${d.name} saved and equipped`,true);
+  editing=null;chosen=null;choosing=false;viewing='';tab='deck';resetView();notify(`${d.name} saved and in use`,true);
 }
 function deleteError(e){
   if(e.draft)return '';
-  if(e.equipped)return 'Equip another deck before deleting this one.';
+  if(e.equipped)return 'Use another deck before deleting this one.';
   return book().decks.length<2?'Keep at least one deck.':'';
 }
 
@@ -135,9 +135,10 @@ const toTop=()=>{if(!phone()||tab!=='cards')return;const y=root.querySelector('.
 function goTab(to){tab=to;refresh();const y=root.querySelector('.table').getBoundingClientRect().top+scrollY;scrollTo(0,Math.min(scrollY,y))}
 
 // ---- drawing ----
-const box=(l,t,r,b)=>`style="--l:${l};--t:${t};--w:${r-l};--h:${b-t}"`;
+const box=(l,t,r,b,more='')=>`style="--l:${l};--t:${t};--w:${r-l};--h:${b-t}${more}"`;
 const icon=(name,color)=>`<i class="icon" style="--i:url(art/${name||'emblem'}.svg)${color?`;color:${color}`:''}"></i>`;
-const rule=(l,t,w,cls='')=>`<i class="at rule ${cls}" ${box(l,t,l+w,t+8)}></i>`;
+const sign=name=>`<i class="sign-pic" style="--i:url(art/decks/${name}.webp)"></i>`;
+const frame=(d,open='')=>`--b:url(art/decks/${open}${by[d.chief].school}.webp)`;
 // A price that differs from the printed one covers it: the bare ground first, then the number. A Zenith's price is always drawn.
 const GROUNDS=CARDS.filter(c=>!c.zenith).length,at=(n,cells)=>n/(cells-1)*100+'%';
 function price(id){
@@ -157,51 +158,55 @@ function strip(id,w,h,cls){ // a wide piece of the card's painting
   const own=by[id].zenith,focus=FOCUS[id]??.5,tall=544*h/w,y=30+Math.max(0,365-tall)*focus;
   return `<i class="strip ${cls}" style="background-image:url(faces/${id}${own?'-strip':''}.webp);background-size:${own?'cover':600/544*100+'% auto'};background-position:50% ${own?50:y/(891-tall)*100}%"></i>`;
 }
-const slot=i=>`<button class="slot" data-slot="${i}"></button>`,schoolTab=s=>`<button data-school="${s}" aria-label="${schoolName(s)||'All schools'}">${icon(s,s&&INK[s])}<span>${schoolName(s)||'All<i> schools</i>'}</span></button>`;
+const slot=i=>`<button class="slot" data-slot="${i}"></button>`,TABS=['',...SCHOOLS];
+const cloth=s=>`--shut:url(art/tabs/${s||'All'}.webp);--open:url(art/tabs/open_${s||'All'}.webp);--c:${INK[s]||'#2a1911'}`;
+const tabOf=(s,i)=>`<button class="tab" data-school="${s}" style="top:${81+88*i}px;${cloth(s)}"><span>${schoolName(s)||'All'}</span></button>`;
+const ribbon=s=>`<button class="ribbon" data-school="${s}" aria-label="${schoolName(s)||'All schools'}" title="${schoolName(s)||'All schools'}" style="${cloth(s)}">${s?icon(s):icon('cards')}</button>`;
 const option=(s,now)=>`<option${s===now?' selected':''}>${s}</option>`;
 
 root.innerHTML=`
-<div class="player"><span id="playAs"></span><button id="mySchool" data-school-pick>Change school</button></div>
+<div class="player"><span id="playAs"></span><button class="teal" id="mySchool" data-school-pick>Change school</button></div>
 <div class="table"><div class="spread" id="bookStage">
- <img class="cover" src="art/book.webp" alt=""><img class="at corner" id="cornerL" alt="" ${box(60,533.3,513.3,952)}><img class="at corner flip" id="cornerR" alt="" ${box(842,533.3,1295.3,952)}>
+ <i class="wood"></i><i class="wood l"></i><i class="wood r"></i><i class="wood u"></i><i class="wood d"></i><i class="cover"></i>
+ ${TABS.map(tabOf).join('')}
  <div class="pages">
-  <div class="at heading" ${box(236,72,712,148)}><h2 id="bookTitle"></h2><span id="bookSub"></span></div>
+  <div class="at heading" id="heading" ${box(92,62,628,128)}><h2 id="bookTitle"></h2><span id="bookSub"></span></div>
+  <button class="at word" id="pageBack" ${box(84,72,384,120)}></button>
   <div class="grid" id="grid"><div class="top">
-   <label class="at search" ${box(719,82,1049,136)}>${icon('search')}<input id="cardSearch" type="search" maxlength="60" placeholder="Search cards and effects" aria-label="Search cards and effects" autocomplete="off" enterkeyhint="search"></label>
-   <button class="at teal" id="filters" ${box(1065,82,1223,139)}></button><button class="at teal" id="newOnly" title="Show only the newest cards" ${box(1064,890,1160,943)}>New</button>
-   <div class="tabs"><div class="at" ${box(96,160,668,212)}>${['',...SCHOOLS.slice(0,3)].map(schoolTab).join('')}</div><div class="at" ${box(712,160,1244,212)}>${SCHOOLS.slice(3).map(schoolTab).join('')}</div></div></div>
+   <label class="at search" ${box(722,72,1006,118)}>${icon('search')}<input id="cardSearch" type="search" maxlength="60" placeholder="Search" aria-label="Search cards and effects" autocomplete="off" enterkeyhint="search"></label>
+   <button class="at word" id="filters" ${box(1022,70,1144,120)}></button><i class="at line-h" ${box(1150,82,1151.5,108)}></i><button class="at word" id="newOnly" title="Show only the newest cards" ${box(1158,70,1262,120)}>Newest</button>
+   <div class="ribbons">${TABS.map(ribbon).join('')}</div></div>
    <div class="phonecards" id="phoneCards"></div>
-   <div class="cards"><div class="at" ${box(130,238,607,870)}>${[0,1,2,3].map(slot).join('')}</div><div class="at" ${box(744,238,1221,870)}>${[4,5,6,7].map(slot).join('')}</div></div>
-   <div class="at empty" id="empty" ${box(180,420,620,640)} hidden>${icon('')}<b>No cards match</b><button class="plain" id="clearAll">Clear search and filters</button></div>
-   <div class="at manas" ${box(325,892,690,944)}><b>Mana</b><span id="manas"></span></div>
-   <div class="pager"><button class="at plain" id="prev" aria-label="Page back" ${box(692,896,736,940)}>${icon('prev')}</button><b class="at" id="pageNo" ${box(736,892,842,944)}></b><button class="at plain" id="next" aria-label="Page forward" ${box(842,896,886,940)}>${icon('next')}</button>
-   <select class="at" id="sort" aria-label="Order" ${box(900,896,1050,940)}>${SORTS.map(s=>option(s)).join('')}</select></div>
+   <div class="cards"><div class="at" ${box(93,137,628,885)}>${[0,1,2,3].map(slot).join('')}</div><div class="at" ${box(722,137,1257,885)}>${[4,5,6,7].map(slot).join('')}</div></div>
+   <div class="at empty" id="empty" ${box(140,400,580,620)} hidden><h3>No cards match</h3><button class="word" id="clearAll">Clear search and filters</button></div>
+   <button class="at hintrow" id="hint" ${box(88,897,632,937)}></button><span class="at hintrow right" id="hintRight" ${box(722,897,1256,937)}>${TOUCH?'Hold a card for details':'Hold Alt for a big view, right-click for details'}</span>
+   <div class="at manas" ${box(92,958,628,1010)}>Mana<span id="manas"></span></div>
+   <div class="pager"><button class="at word" id="prev" aria-label="Page back" ${box(716,961,762,1007)}>${icon('prev')}</button><span class="at" id="pageNo" ${box(762,958,928,1010)}></span><button class="at word" id="next" aria-label="Next page" ${box(928,961,974,1007)}>${icon('next')}</button>
+   <label class="at sortlabel" for="sort" ${box(1020,958,1100,1010)}>Sort</label><select class="at" id="sort" aria-label="Order of the cards" ${box(1106,961,1258,1007)}>${SORTS.map(s=>option(s)).join('')}</select></div>
   </div>
-
  </div>
  <div class="details" id="details" role="region" aria-label="Card details" hidden></div>
+ <div id="leaf" aria-hidden="true"></div>
  <aside id="side"><div class="list" id="deckList">
-   <h2 class="at" ${box(1411,94,1850,166)}>My Decks</h2>${rule(1438,181,163)}${rule(1660,181,163)}<span class="at mark" ${box(1608,161,1654,207)}>${icon('')}</span>
-   <div class="at scroll tiles" id="tiles" ${box(1407,224,1859,814)}></div>
-   <button class="at quiet" id="equip" ${box(1438,818,1588,852)}></button><button class="at quiet" id="delete" ${box(1674,818,1824,852)}></button>
-   <button class="at red" id="newDeck" ${box(1438,858,1824,930)}>+&nbsp; New Deck</button></div>
+   <h2 class="at" ${box(1478,32,1798,92)}>My decks</h2>
+   <div class="at hold" ${box(1478,112,1912,970)}><div class="scroll tiles" id="tiles"></div><button id="newDeck">${sign('add')}New deck</button></div>
+   <button class="at red" id="equip" ${box(1478,980,1890,1054)}></button></div>
   <div class="editor" id="editor" hidden>
-   <button class="at sign" id="back" aria-label="Back to My Decks" title="Back to My Decks" ${box(1411,104,1459,152)}>${icon('back')}</button>
-   <input class="at name" id="deckName" maxlength="32" aria-label="Deck name" autocomplete="off" ${box(1464,98,1800,160)}>
-   <button class="at sign" id="rename" aria-label="Rename" title="Rename" ${box(1804,106,1848,150)}>${icon('edit')}</button>${rule(1416,167,428)}
-   <b class="at caps" ${box(1417,186,1717,216)}>ZENITH</b><button class="at tile zenith" id="zenith" title="Choose another Zenith" ${box(1411,226,1848,327)}></button>
-   <b class="at caps" ${box(1417,355,1637,389)}>DRAW PILE</b><b class="at count" id="pileCount" ${box(1640,346,1843,394)}></b>
-   <div class="at scroll pile" id="pile" ${box(1412,398,1852,764)}></div><p class="at soft hint" id="pileHint" ${box(1440,520,1820,610)}>Select cards in the book to fill your draw pile.</p>
-   <b class="at soft" ${box(1417,774,1657,810)}>Mythics in draw pile</b><b class="at mythics" id="mythics" ${box(1640,774,1843,810)}></b>${rule(1416,820,428)}
-   <b class="at status" id="status" role="status" ${box(1411,832,1848,884)}></b><button class="at red" id="saveDeck" ${box(1438,890,1824,962)}></button></div></aside>
- <button class="at foot" id="hint" ${box(82,1000,602,1048)}></button><span class="at foot right" id="hintRight" ${box(773,1000,1288,1048)}></span>
- <span class="at foot close" ${box(1600,1000,1782,1048)}>Close</span><button class="at key" id="closeBook" ${box(1794,1004,1858,1044)}>Esc</button>
- <div class="notice" id="notice" role="status" hidden></div>
+   <button class="at plink" id="back" title="Back to my decks" ${box(1476,38,1712,86)}>${icon('prev')}My decks</button>
+   <input class="at name" id="deckName" maxlength="32" aria-label="Deck name" autocomplete="off" ${box(1478,94,1840,152)}>
+   <button class="at sign" id="rename" aria-label="Rename" title="Rename" ${box(1844,101,1890,147)}>${sign('edit')}</button>
+   <button class="at zenith" id="zenith" title="Choose another Zenith" ${box(1478,164,1890,285)}></button>
+   <span class="at head" ${box(1478,298,1718,342)}>Draw pile</span><span class="at count" id="pileCount" ${box(1678,298,1890,342)}></span>
+   <div class="at scroll pile" id="pile" ${box(1478,346,1912,832)}></div><p class="at soft hint" id="pileHint" ${box(1508,500,1860,610)}>Select cards in the book to fill your draw pile.</p>
+   <i class="at line-d" ${box(1478,844,1890,845.5)}></i><span class="at soft" ${box(1478,852,1718,892)}>Mythics</span><b class="at mythics" id="mythics" ${box(1678,852,1890,892)}></b>
+   <span class="at status" id="status" role="status" ${box(1478,894,1890,970)}></span><button class="at red" id="saveDeck" ${box(1478,980,1890,1054)}></button></div></aside>
+ <button class="at plink" id="closeBook" title="Close the book" ${box(1796,38,1890,86)}>Esc${icon('cross')}</button>
+ <div class="at badge notice" id="notice" role="status" ${box(375,890,975,948)} hidden></div>
  <div class="peek" id="bigCard" hidden></div><div class="wordbox" id="words" hidden></div>
- <div class="shade" id="shade" hidden><div class="panel" id="filterBox" role="dialog" aria-label="Collection filters" hidden></div><div class="panel" id="schoolBox" role="dialog" aria-label="Choose your school" hidden></div><div class="panel small" id="askBox" role="dialog" aria-label="Are you sure?" hidden></div></div>
+ <div class="shade" id="shade" hidden><div class="panel" id="filterBox" role="dialog" aria-label="Filters" hidden></div><div class="panel" id="schoolBox" role="dialog" aria-label="Choose your school" hidden></div><div class="panel small" id="askBox" role="dialog" aria-label="Are you sure?" hidden></div></div>
  <button class="zoom" id="zoom" aria-label="Close the big card" hidden></button>
 </div></div>
-<nav class="phonebar" id="phonebar" aria-label="Cards or deck"><button data-tab="cards">${icon('search')}<span>Cards</span></button><button data-tab="deck">${icon('')}<span id="deckTab"></span></button></nav>`;
+<nav class="phonebar" id="phonebar" aria-label="Cards or deck"><button data-tab="cards">${icon('cards')}<span>Cards</span></button><button data-tab="deck">${icon('')}<span id="deckTab"></span></button></nav>`;
 const $=i=>document.getElementById(i),stage=$('bookStage'),slots=[...root.querySelectorAll('.slot')];
 
 // Lists are drawn again after a click, and the keyboard stays where it was.
@@ -211,37 +216,34 @@ function fill(el,s){
 }
 function refresh(){
   const found=run(q),pages=Math.max(1,Math.ceil(found.length/PER_PAGE));page=Math.min(Math.max(0,page),pages-1);
-  $('details').hidden=!viewing;$('grid').hidden=!!viewing&&!phone();stage.classList.toggle('onDeck',tab==='deck');document.documentElement.classList.toggle('sheet-open',!!viewing&&phone()&&!root.hidden);
-  $('bookTitle').textContent=viewing&&!phone()?'Card Details':choosing?'Zeniths':editing?'Deck Builder':'Collection';
-  $('bookSub').hidden=!!viewing&&!phone()||choosing;
-  $('bookSub').innerHTML=editing?`<button data-school-pick title="Change school">${icon(me.cls,INK[me.cls])}<b style="color:${INK[me.cls]}">${schoolName(me.cls)} mage</b>${icon('edit',INK[me.cls])}</button>`:`<b>—&nbsp; ${found.length===CARDS.length?CARDS.length+' cards':found.length+' of '+CARDS.length}</b>`;
-  if(viewing)drawDetails();if(!viewing||phone())drawGrid(found,pages);
+  const inBook=!!viewing&&!phone(),mage=!!editing&&!choosing;
+  $('details').hidden=!viewing;$('grid').hidden=$('heading').hidden=inBook;$('pageBack').hidden=!inBook;stage.classList.toggle('onDeck',tab==='deck');document.documentElement.classList.toggle('sheet-open',!!viewing&&phone()&&!root.hidden);
+  $('bookTitle').textContent=choosing?'Zeniths':schoolName(q.school)||'All cards';
+  $('bookSub').innerHTML=mage?`<button data-school-pick title="Change school" style="color:${INK[me.cls]}">${icon(me.cls)}<span>${schoolName(me.cls)} mage</span></button>`:found.length===1?'1 card':found.length+' cards';
+  for(const b of root.querySelectorAll('[data-school]'))b.setAttribute('aria-pressed',String(b.dataset.school===q.school));
+  if(viewing)drawDetails();if(!inBook)drawGrid(found,pages);
   $('deckList').hidden=!!editing;$('editor').hidden=!editing;
   if(editing)drawEditor();else drawDecks();
-  const back=viewing?`Return to ${editing?'deck builder':'collection'}`:choosing?`Select a Mythic: ${zenithSchools().slice(0,-1).join(', ')} or ${zenithSchools().at(-1)}`:'';
-  $('hint').innerHTML=icon(back?'prev':editing?'plus':'search')+`<span>${back||(editing?'Select a card to add it':'Select a card to inspect it')}</span>`;$('hint').disabled=!back;
-  $('hintRight').innerHTML=icon('enlarge',GOLD_)+`<span>${viewing?'Select the card to enlarge it':TOUCH?'Hold a card for details':'Hold Alt for a big view &nbsp;·&nbsp; Right-click for details'}</span>`;
-  const s=viewing?by[viewing].school:q.school||(editing?me.cls:'')||'All';
-  for(const id of ['cornerL','cornerR'])if($(id).dataset.s!==s){$(id).dataset.s=s;$(id).src=`art/corner_${s}.webp`}
+  const may=zenithSchools().map(schoolName);
+  $('pageBack').innerHTML=icon('prev')+(choosing?'Back to the Zeniths':'Back to the cards');
+  $('hint').innerHTML=icon(choosing?'prev':editing?'plus':'search')+`<span>${choosing?`Select a Mythic: ${may.slice(0,-1).join(', ')} or ${may.at(-1)}`:editing?'Select a card to add it':'Select a card to read about it'}</span>`;$('hint').disabled=!choosing;
   drawBar();
 }
-const GOLD_='#fbd777',TOUCH=matchMedia('(hover:none)').matches;
 function drawGrid(found,pages){
-  for(const b of root.querySelectorAll('[data-school]'))b.setAttribute('aria-pressed',String(b.dataset.school===q.school));
   if(phone())drawPhone(found);else slots.forEach((b,i)=>{
     const c=found[page*PER_PAGE+i];b.hidden=!c;if(!c){b.dataset.card='';return}
     const why=editing?addError(c.id,choosing):'',n=editing?times(editing.deck.list,c.id)+(editing.deck.chief===c.id):0,want=c.id+cost(c.id);
-    if(b.dataset.face!==want){b.dataset.face=want;b.innerHTML=`<span class="face">${face(c.id)}</span><b class="copies"></b><i class="add">${icon('plus')}</i>`}
+    if(b.dataset.face!==want){b.dataset.face=want;b.innerHTML=`<span class="face">${face(c.id)}</span><b class="badge copies"></b><i class="badge add">${icon('plus')}</i>`}
     b.dataset.card=c.id;b.setAttribute('aria-label',`${c.name}, ${cost(c.id)} mana${n?`, ${n} in deck`:''}`);
     b.classList.toggle('dim',!!why&&!n);b.classList.toggle('can',!!editing&&!why);
     b.querySelector('.copies').textContent=n?'×'+n:'';b.querySelector('.copies').hidden=!n;
   });
   if(!phone())for(const c of found.slice((page+1)*PER_PAGE,(page+2)*PER_PAGE))for(const f of pictures(c))new Image().src=`faces/${f}.webp`;
-  $('empty').hidden=!!found.length;$('pageNo').textContent=`${page+1} / ${pages}`;$('prev').disabled=!page;$('next').disabled=page>=pages-1;
-  const n=filterCount(q);$('filters').innerHTML=icon('filters')+`<span><i>Filters${n?'&nbsp; ':''}</i>${n||''}</span>`;$('filters').setAttribute('aria-label',n?`Filters, ${n} on`:'Filters');$('filters').classList.toggle('on',!!n);$('newOnly').classList.toggle('on',q.newest);$('newOnly').setAttribute('aria-pressed',String(q.newest));
+  $('empty').hidden=!!found.length;$('pageNo').textContent=`Page ${page+1} of ${pages}`;$('prev').disabled=!page;$('next').disabled=page>=pages-1;
+  const n=filterCount(q);$('filters').innerHTML=`<span>Filters${n?'&nbsp; '+n:''}</span>`+icon('down');$('filters').setAttribute('aria-label',n?`Filters, ${n} on`:'Filters');$('newOnly').setAttribute('aria-pressed',String(q.newest));
   if($('cardSearch').value!==q.text)$('cardSearch').value=q.text;$('sort').value=q.sort;
   const costs=[...new Set(CARDS.map(c=>cost(c.id)))].sort((a,b)=>a-b);
-  fill($('manas'),[-1,...costs].map(v=>`<button class="mana" data-key="m${v}" data-mana="${v}" aria-pressed="${v===q.mana}" aria-label="${v<0?'All costs':v+' mana'}">${v<0?'All':v}</button>`).join(''));
+  fill($('manas'),[-1,...costs].map(v=>`<button class="word mana" data-key="m${v}" data-mana="${v}" aria-pressed="${v===q.mana}" aria-label="${v<0?'All costs':v+' mana'}">${v<0?'All':v}</button>`).join(''));
 }
 // Each card keeps its place on the page while its numbers change, so nothing jumps or loads twice.
 const tiles={};
@@ -250,7 +252,7 @@ function drawPhone(found){
     const id=c.id,e=tiles[id]??=Object.assign(document.createElement('div'),{className:'ptile'}),n=editing?times(editing.deck.list,id):0,zen=!!editing&&editing.deck.chief===id;
     const mode=choosing?'z':editing?'e':'',look=cost(id)+mode;
     if(e.dataset.look0!==look){e.dataset.look0=look;const name=html(c.name);
-      e.innerHTML=`<button class="look" data-look="${id}" aria-label="${name}, ${cost(id)} mana. See details"><span class="face">${face(id,true)}</span></button><b class="zmark">Zenith</b>${mode==='z'?`<button class="chip" data-appoint="${id}">Choose</button>`:mode?`<div class="step"><button data-minus="${id}" aria-label="Remove a copy of ${name}">${icon('minus')}</button><b></b><button data-plus="${id}" aria-label="Add a copy of ${name}">${icon('plus')}</button></div>`:''}`}
+      e.innerHTML=`<button class="look" data-look="${id}" aria-label="${name}, ${cost(id)} mana. See details"><span class="face">${face(id,true)}</span></button><b class="badge zmark">Zenith</b>${mode==='z'?`<button class="chip" data-appoint="${id}">Choose</button>`:mode?`<div class="framed step"><button data-minus="${id}" aria-label="Remove a copy of ${name}">${icon('minus')}</button><b></b><button data-plus="${id}" aria-label="Add a copy of ${name}">${icon('plus')}</button></div>`:''}`}
     const why=editing?addError(id,choosing):'';
     e.querySelector('.zmark').hidden=!zen;e.classList.toggle('dim',!!why&&!n&&!zen);e.classList.toggle('in',n>0);
     if(mode==='z')e.querySelector('.chip').disabled=!!why;
@@ -263,25 +265,25 @@ function drawDecks(){
   const list=entries();if(!list.some(e=>keyOf(e)===chosen))chosen=keyOf(list.find(e=>e.equipped)||list[0]);
   const now=list.find(e=>keyOf(e)===chosen);
   fill($('tiles'),list.map(e=>{
-    const d=e.draft?e.draft.deck:e.deck,c=by[d.chief],k=keyOf(e),state=e.equipped?`<b class="eq">Equipped</b>${e.draft?'<b class="dr">&nbsp;·&nbsp; Draft</b>':''}`:e.draft?'<b class="dr">Draft</b>':'';
-    return `<div class="tile deck${k===chosen?' chosen':''}">${strip(d.chief,435,123,'wide')}<button class="pickdeck" data-key="${k}" data-deck="${k}" aria-pressed="${k===chosen}"><strong>${html(d.name)}</strong><span style="color:${c.tag}">${icon(c.school)}<em>${html(c.name)}</em>${state?`<small>◆</small>${state}`:''}</span></button>${k===chosen?`<button class="round" data-key="e${k}" data-edit="${k}" aria-label="Edit deck" title="Edit deck">${icon('edit')}</button>`:''}</div>`}).join(''));
-  $('equip').textContent=now.equipped?'Equipped':'Equip';$('equip').disabled=now.equipped||now.index<0;
-  $('delete').textContent=now.draft?'Discard draft':'Delete';$('delete').disabled=!!deleteError(now);$('delete').title=deleteError(now);
+    const d=e.draft?e.draft.deck:e.deck,k=keyOf(e),open=k===chosen,n=d.list.length,size=`${n} card${n===1?'':'s'}`,why=open&&deleteError(e);
+    const state=e.equipped?e.draft?'In use, with a draft':'In use':e.draft?'Draft, '+size.toLowerCase():size;
+    return `<div class="deck${open?' chosen':''}" style="${frame(d,open?'open_':'')}">${strip(d.chief,401,110,'wide')}<button class="pickdeck" data-key="${k}" data-deck="${k}" aria-pressed="${open}"><strong>${html(d.name)}</strong><span>${html(by[d.chief].name)}</span><small${e.equipped?' class="used"':''}>${e.equipped?icon('check'):''}${state}</small></button>${open?`<div class="acts"><button class="plink" data-key="e${k}" data-edit="${k}">${sign('edit')}Edit</button><button class="plink" data-key="x${k}" id="delete"${why?` disabled title="${html(why)}"`:''}>${sign('delete')}${e.draft?'Discard':'Delete'}</button></div>`:''}</div>`}).join(''));
+  $('equip').textContent=now.equipped?'In use':'Use this deck';$('equip').disabled=now.equipped||now.index<0;
 }
 function drawEditor(){
   const d=editing.deck,ids=[...new Set(d.list)].sort((a,b)=>{const x=by[a],y=by[b];
     if(x.school!==y.school)return x.school===me.cls?-1:y.school===me.cls?1:x.school<y.school?-1:1;return cost(a)-cost(b)||(x.name<y.name?-1:1)});
   if($('deckName').value!==d.name)$('deckName').value=d.name;
-  $('zenith').innerHTML=strip(d.chief,433,97,'chief')+`<i class="medal">${icon('',GOLD_)}</i><strong>${html(by[d.chief].name)}</strong>${icon('next')}`;$('zenith').setAttribute('aria-pressed',String(choosing));$('zenith').dataset.card=d.chief;
-  fill($('pile'),ids.map(id=>`<div class="line" data-card="${id}">${strip(id,436,60,'thin')}<button class="open" data-key="o${id}" data-look="${id}" title="${html(by[id].name)}"><b>${cost(id)}</b><strong>${html(by[id].name)}</strong></button><button class="sign" data-key="-${id}" data-minus="${id}" aria-label="Remove a copy of ${html(by[id].name)}">${icon('minus')}</button><b class="n">${times(d.list,id)}</b><button class="sign" data-key="+${id}" data-plus="${id}" aria-label="Add a copy of ${html(by[id].name)}"${addError(id)?' disabled':''}>${icon('plus')}</button></div>`).join(''));
+  $('zenith').innerHTML=strip(d.chief,401,110,'wide')+`<span>Zenith<strong>${html(by[d.chief].name)}</strong></span>${icon('next')}`;$('zenith').style.setProperty('--b',`url(art/decks/${by[d.chief].school}.webp)`);$('zenith').setAttribute('aria-pressed',String(choosing));$('zenith').dataset.card=d.chief;
+  fill($('pile'),ids.map(id=>`<div class="line" data-card="${id}">${strip(id,410,52,'thin')}<button class="open" data-key="o${id}" data-look="${id}" title="${html(by[id].name)}"><b>${cost(id)}</b><strong>${html(by[id].name)}</strong></button><button class="sign" data-key="-${id}" data-minus="${id}" aria-label="Remove a copy of ${html(by[id].name)}">${icon('minus')}</button><b class="n">${times(d.list,id)}</b><button class="sign" data-key="+${id}" data-plus="${id}" aria-label="Add a copy of ${html(by[id].name)}"${addError(id)?' disabled':''}>${icon('plus')}</button></div>`).join(''));
   $('pileHint').hidden=!!ids.length;
   const full=d.list.length>=DECK_MIN,m=pileMythics(d.list);
   $('pileCount').textContent=full?d.list.length+' cards':`${d.list.length} / ${DECK_MIN}`;$('pileCount').classList.toggle('ready',full);
-  $('mythics').textContent=`${'◆'.repeat(m)}${'◇'.repeat(MYTHICS-m)}\u2003${m} / ${MYTHICS}`;drawStatus();
+  $('mythics').textContent=`${m} / ${MYTHICS}`;drawStatus();
 }
 function drawStatus(){
   const s=status(),current=equippedOpen()&&!dirty();$('status').textContent=s.text;$('status').classList.toggle('ready',s.ok);
-  $('saveDeck').textContent=s.ok?current?'Equipped':'Save & Equip':'Save Draft';$('saveDeck').disabled=s.ok&&current;drawBar();
+  $('saveDeck').textContent=s.ok?current?'In use':'Save and use':'Save draft';$('saveDeck').disabled=s.ok&&current;$('status').hidden=s.text===$('saveDeck').textContent;drawBar();
 }
 function drawBar(){
   for(const b of root.querySelectorAll('[data-tab]'))b.toggleAttribute('aria-current',b.dataset.tab===tab);
@@ -291,18 +293,70 @@ const keywords=id=>{const c=by[id],t=[...(c.lines||[]),...(c.pl||[]),...(c.al||[
   return Object.keys(WORDS).filter(w=>new RegExp(w==='Summon'?'\\bSummon (\\d|that|the rest)':`\\b${w}(ed)?\\b`).test(t)).map(w=>`${w}: ${WORDS[w]}`)};
 function drawDetails(){
   const id=viewing,c=by[id],my='active' in c,ink=INK[c.school],one=schoolName(c.school);
-  const parts=my?[[`Zenith passive &nbsp;·&nbsp; ${html(c.passive)}`,html(c.pl.join(' '))],[`Active &nbsp;·&nbsp; ${html(c.active)}`,html(c.al.join(' '))+'<br>'+html(c.target)+'.'],
+  const parts=my?[[`Zenith passive: ${html(c.passive)}`,html(c.pl.join(' '))],[`Active: ${html(c.active)}`,html(c.al.join(' '))+'<br>'+html(c.target)+'.'],
     ['Played from hand',`A second copy casts ${html(c.active)}. It grants no passive and leaves your Zenith’s activation available.`]]
     :[['Effect',html(c.lines.join(' '))],['Target',html(c.target)+'.'],['Good to know',html(c.note)]];
-  const long=(parts[0][1]+parts[1][1]+(my?'':parts[2][1])).length>(my?190:340),n=editing?times(editing.deck.list,id)+(editing.deck.chief===id):0,words=keywords(id);
-  $('details').innerHTML=`<button class="round shut phoneshut" data-shut aria-label="Close">${icon('close')}</button><button class="at bigcard" data-zoom="${id}" data-card="${id}" ${box(155,171,580,802)}><span class="face">${face(id)}</span></button>
-   <b class="at set" ${box(155,826,580,874)}>Harbor Tales</b>${rule(188,847,70,'setrule')}${rule(478,847,70,'setrule')}<b class="at own" ${box(155,872,580,906)}>${owned(id)} owned${editing?` &nbsp;·&nbsp; ${n} in deck`:''}</b>
-   <b class="at kind" style="color:${ink};--l:742;--t:108;--w:495;--h:40">${icon(c.school)}<span>${schoolName(c.school).toUpperCase()}&nbsp;&nbsp; / &nbsp;&nbsp;${my?'MYTHIC ':''}${c.type.toUpperCase()}</span></b>
-   <h3 class="at" ${box(742,164,1232,238)}>${html(c.name)}</h3>${rule(742,252,478)}
-   <div class="at parts${long?' long':''}" ${box(742,276,1222,761)}>${parts.map(p=>`<h4 style="color:${ink}">${p[0]}</h4><p>${p[1]}</p>`).join('')}${words.length?`<div class="tallwords">${words.map(w=>`<p>${w}</p>`).join('')}</div>`:''}</div>${rule(742,767,478)}
-   <b class="at cost" style="color:${ink};--l:742;--t:780;--w:490;--h:32">You pay ${cost(id)} mana &nbsp;·&nbsp; ${one} mages ${c.fee}, others ${c.base}</b>
-   <b class="at limit" ${box(742,812,1122,844)}>${limit(id)} copies max${my?', Zenith included':''}.</b>
-   ${editing?`<div class="at pair" ${box(742,856,1220,910)}><button class="teal" id="addThis"${addError(id)?' disabled':''}>Add to deck</button>${my?`<button class="teal" id="makeZenith"${addError(id,true)?' disabled':''}>Make Zenith</button>`:''}</div>`:''}`;
+  const long=(parts[0][1]+parts[1][1]+(my?'':parts[2][1])).length>(my?180:340),n=editing?times(editing.deck.list,id)+(editing.deck.chief===id):0,words=keywords(id);
+  $('details').innerHTML=`<button class="framed sign phoneshut" data-shut aria-label="Close">${icon('cross')}</button><button class="at bigcard" data-zoom="${id}" data-card="${id}" ${box(144,140,576,781.5)}><span class="face">${face(id)}</span></button>
+   <span class="at set" ${box(92,806,628,846)}>Harbor Tales</span><span class="at own" ${box(92,846,628,880)}>${owned(id)} owned${editing?`, ${n} in this deck`:''}</span>
+   <b class="at kind" ${box(722,80,1256,118,';color:'+ink)}>${icon(c.school)}${one}, ${my?'Mythic ':''}${c.type}</b>
+   <h3 class="at" ${box(722,124,1256,190)}>${html(c.name)}</h3><i class="at line-h" ${box(722,204,1256,205.5)}></i>
+   <div class="at parts${long?' long':''}" ${box(722,226,1256,736)}>${parts.map(p=>`<h4 style="color:${ink}">${p[0]}</h4><p>${p[1]}</p>`).join('')}${words.length?`<div class="tallwords">${words.map(w=>`<p>${w}</p>`).join('')}</div>`:''}</div><i class="at line-h" ${box(722,744,1256,745.5)}></i>
+   <b class="at cost" ${box(722,758,1256,794,';color:'+ink)}>You pay ${cost(id)} mana. ${one} mages pay ${c.fee}, others ${c.base}.</b>
+   <span class="at limit" ${box(722,794,1256,828)}>${limit(id)} copies max${my?', Zenith included':''}.</span>
+   ${editing?`<div class="at pair" ${box(722,862,1256,924)}><button class="red" id="addThis"${addError(id)?' disabled':''}>Add to deck</button>${my?`<button class="red" id="makeZenith"${addError(id,true)?' disabled':''}>Make Zenith</button>`:''}</div>`:''}`;
+}
+
+// ---- the turning page (page_turn.gd) ----
+// The book shows its new page at once; pictures of both pages bend over it in COLS strips, the old one in front, the new one behind.
+const TURN=620,COLS=12,LAG=.34,SPINE=675,EDGE=623,still=matchMedia('(prefers-reduced-motion:reduce)');
+let leaf=null;
+function picture(right){ // one of the two open pages as it is now
+  const d=document.createElement('div'),c=stage.querySelector('.pages').cloneNode(true);d.className='pic';
+  for(const e of c.querySelectorAll('.at'))if((+e.style.getPropertyValue('--l')>SPINE)!==right)e.remove();
+  c.querySelector('#cardSearch')?.setAttribute('value',q.text);for(const o of c.querySelectorAll('#sort option'))o.toggleAttribute('selected',o.textContent===$('sort').value);
+  for(const e of c.querySelectorAll('button,input,select'))e.tabIndex=-1;
+  d.append(c);return d;
+}
+function bit(pic,x,w,cls=''){ // the piece of a page from x on
+  const d=document.createElement('div'),p=pic.cloneNode(true);d.className='bit '+cls;p.style.left=-x+'px';p.style.top='-48px';if(w)d.style.cssText=`left:${x-52}px;top:0;width:${w}px;height:982px`;
+  d.append(p,Object.assign(document.createElement('i'),{className:'dusk'}));return d;
+}
+function stop(){if(leaf){cancelAnimationFrame(leaf.frame);leaf=null;$('leaf').replaceChildren()}}
+function flip(way,act){
+  const again=!!leaf;stop();
+  if(!way||phone()||still.matches||document.hidden||!stage.animate)return act();
+  const old=[picture(false),picture(true)];act();
+  const now=[picture(false),picture(true)],front=way>0?old[1]:now[1],back=way>0?now[0]:old[0],w=EDGE/COLS;
+  const under=Object.assign(document.createElement('div'),{className:'under'}),casts=[0,1].map(()=>Object.assign(document.createElement('i'),{className:'cast'}));
+  under.append(way>0?bit(old[0],52,EDGE):bit(old[1],SPINE,EDGE),...casts);
+  const segs=[];
+  for(let i=0;i<COLS;i++){
+    const s=document.createElement('div'),a=bit(front,SPINE+i*w),b=bit(back,SPINE-(i+1)*w,0,'back');s.className='seg';s.style.width=w+'px';
+    s.style.left=i?w+'px':SPINE+'px';s.style.top=i?'0':'48px';s.append(a,b);segs.push({s,a:a.lastChild,b:b.lastChild});if(i)segs[i-1].s.append(s);
+  }
+  $('leaf').replaceChildren(under,segs[0].s);
+  const me=leaf={way,time:0,edge:way>0?EDGE:-EDGE,pace:again?1.5:1,last:0};
+  const draw=()=>{
+    let before=0,x=0,z=0;
+    segs.forEach(({s,a,b},i)=>{
+      const part=Math.min(1,Math.max(0,me.time*(1+LAG)-LAG*(1-(i+.5)/COLS))),done=part*.3+.7*part*part*(3-2*part),angle=Math.PI*(way>0?done:1-done);
+      s.style.transform=`rotateY(${before-angle}rad)`;before=angle;x+=Math.cos(angle)*w;z+=Math.sin(angle)*w;
+      const bent=Math.max(0,Math.sin(angle))**.8;a.style.opacity=.16*bent;b.style.opacity=.42*bent;
+    });
+    me.edge=x*5200/(5200-z);
+    // it darkens what it hangs over: beside its outer edge, and on the page that it leaves
+    const up=Math.min(1,Math.max(0,z/EDGE)),side=me.edge>0?1:-1,dark=.42*Math.sqrt(up);
+    [[EDGE+me.edge,side*(30+170*up),dark],[EDGE,-side*(60+260*up),dark*.9]].forEach(([at,wide,a],i)=>{
+      casts[i].style.cssText=`left:${Math.min(at,at+wide)}px;width:${Math.abs(wide)}px;background:linear-gradient(${wide>0?90:270}deg,rgba(26,13,5,${a}),rgba(26,13,5,0))`});
+  };
+  const step=t=>{if(leaf!==me)return;if(me.last)me.time+=Math.min(50,t-me.last)*me.pace/TURN;me.last=t;if(me.time>=1)return stop();draw();me.frame=requestAnimationFrame(step)};
+  me.draw=draw;draw();me.frame=requestAnimationFrame(step);
+}
+// True where the old page still lies over the card under the pointer.
+function covered(){
+  if(!leaf||!mouse)return false;const r=stage.getBoundingClientRect(),x=(mouse[0]-r.left)/r.width*1920-SPINE;
+  return leaf.way>0?x<Math.max(leaf.edge,0):x>Math.min(leaf.edge,0);
 }
 
 // ---- doing ----
@@ -310,7 +364,7 @@ const inspect=id=>{const from=document.activeElement;viewing=id;refresh();if(pho
 let opener=null;
 const zoom=id=>{$('zoom').innerHTML=`<span class="face">${face(id)}</span>`;$('zoom').hidden=false;$('zoom').focus();$('zoom').classList.remove('up');if(TOUCH)setTimeout(()=>$('zoom').classList.add('up'),350)}; // no pointer to lift the text with
 function chooseZenith(on){choosing=on;viewing='';q=fresh();if(on)q.rarity='Mythic';tab=on?'cards':'deck';firstPage()}
-function pick(id){if(!editing)inspect(id);else if(choosing)appoint(id);else add(id)}
+function pick(id){if(covered())return;if(!editing)inspect(id);else if(choosing)appoint(id);else add(id)}
 const dialogs=()=>[$('filterBox'),$('schoolBox'),$('askBox')],dialogOpen=()=>!$('shade').hidden;
 function closeDialogs(){$('shade').hidden=true;for(const d of dialogs())d.hidden=true;$('zoom').hidden=true}
 function closeEditor(){const m=leaveEditor();choosing=false;viewing='';resetView();if(m)notify(m)}
@@ -318,33 +372,35 @@ function back(){
   if(!$('zoom').hidden)$('zoom').hidden=true;else if(dialogOpen())closeDialogs();else if(viewing)inspect('');else if(choosing)chooseZenith(false);
   else if(q.text&&document.activeElement===$('cardSearch')){q.text='';firstPage()}else if(editing)closeEditor();else location.hash='builder';
 }
-const turn=n=>{if(!viewing){page+=n;refresh()}};
-let quiet;function notify(t,good){const n=$('notice');n.textContent=(good?'✓\u2003':'')+t;n.hidden=false;$('hintRight').hidden=true;clearTimeout(quiet);quiet=setTimeout(()=>{n.hidden=true;$('hintRight').hidden=false},3200)}
+const turn=n=>{if(viewing)return;const last=Math.max(1,Math.ceil(run(q).length/PER_PAGE))-1,to=Math.min(Math.max(0,page+n),last);if(to!==page)flip(Math.sign(n),()=>{page=to;refresh()})};
+// A tab further down lies further back in the book.
+function openTab(s){const way=Math.sign(TABS.indexOf(s)-TABS.indexOf(q.school));const open=viewing;viewing='';flip(open?0:way,()=>{q.school=s;firstPage()})}
+let quiet;function notify(t,good){const n=$('notice');n.textContent=t;n.classList.toggle('good',!!good);n.hidden=false;$('hint').hidden=$('hintRight').hidden=true;clearTimeout(quiet);quiet=setTimeout(()=>{n.hidden=true;$('hint').hidden=$('hintRight').hidden=false},3200)}
 function openBox(b,s){b.innerHTML=s;for(const d of dialogs())d.hidden=d!==b;$('shade').hidden=false;b.querySelector('button')?.focus()}
 let trial;
 const kinds=f=>[...new Set(CARDS.map(c=>c[f]))];
-const groups=()=>phone()?[...GROUPS,['MANA','mana','',[-1,...new Set(CARDS.map(c=>cost(c.id)))].sort((a,b)=>a-b)],['ORDER','sort','',SORTS]]:GROUPS;
-const GROUPS=[['TYPE','type','All types',kinds('type')],['RARITY','rarity','Any rarity',kinds('rarity')],['OWNERSHIP','ownership','All cards',['Owned','Missing']]];
+const groups=()=>phone()?[...GROUPS,['Mana','mana','',[-1,...new Set(CARDS.map(c=>cost(c.id)))].sort((a,b)=>a-b)],['Order','sort','',SORTS]]:GROUPS;
+const GROUPS=[['Type','type','All types',kinds('type')],['Rarity','rarity','Any rarity',kinds('rarity')],['Owned or missing','ownership','All cards',['Owned','Missing']]];
 function drawFilters(){
   const n=run(trial).length;
-  openBox($('filterBox'),`<header>${icon('',GOLD_)}<h3>Collection Filters</h3><button class="round shut" data-key="x" data-close aria-label="Close">${icon('close')}</button></header><i class="rule"></i>${groups().map(([t,f,all,vals])=>`<b class="caps">${t}</b><div class="chips">${(all?['',...vals]:vals).map(v=>`<button class="chip${f==='mana'?' small':''}" data-f="${f}" data-v="${v}" aria-pressed="${trial[f]===v}">${v===-1?'All':v===''?all:v}</button>`).join('')}</div>`).join('')}<footer><button class="quiet" id="resetFilters">Reset filters</button><button class="red" id="applyFilters"${n?'':' disabled'}>${n?`Show ${n} Card${n===1?'':'s'}`:'No matches'}</button></footer>`);
+  openBox($('filterBox'),`<header><h3>Filters</h3><button class="sign" data-key="x" data-close aria-label="Close">${icon('cross')}</button></header>${groups().map(([t,f,all,vals])=>`<div class="head">${t}</div><div class="chips">${(all?['',...vals]:vals).map(v=>`<button class="chip${f==='mana'?' small':''}" data-f="${f}" data-v="${v}" aria-pressed="${trial[f]===v}">${v===-1?'All':v===''?all:v}</button>`).join('')}</div>`).join('')}<footer><button class="plink" id="resetFilters">Reset</button><button class="red" id="applyFilters"${n?'':' disabled'}>${n?`Show ${n} card${n===1?'':'s'}`:'No matches'}</button></footer>`);
 }
 // Which mage the player is: their school sets the prices, and both decide the Zeniths they may use.
 let wish;
 function drawSchools(){
   const chips=(f,list)=>`<div class="chips schools">${list.map(s=>`<button class="chip" data-w="${f}" data-v="${s}" aria-pressed="${wish[f]===s}">${icon(s)}<span>${schoolName(s)}</span></button>`).join('')}</div>`,same=wish.cls===me.cls&&wish.second===me.second;
-  openBox($('schoolBox'),`<header>${icon('',GOLD_)}<h3>Your School</h3><button class="round shut" data-close aria-label="Close">${icon('close')}</button></header><i class="rule"></i><b class="caps">YOUR SCHOOL</b>${chips('cls',SCHOOLS)}<small>Its cards cost you 1 mana less.</small><b class="caps">SECOND SCHOOL</b>${chips('second',SCHOOLS.filter(s=>s!==wish.cls))}<small>Your Zenith can come from either school, or from Balance. Each school keeps its own decks while the page is open.</small><footer><span></span><button class="red" id="becomeThis">${same?'Keep':'Play as'} ${wish.cls}</button></footer>`);
+  openBox($('schoolBox'),`<header><h3>Who are you?</h3><button class="sign" data-close aria-label="Close">${icon('cross')}</button></header><div class="head">Your school</div>${chips('cls',SCHOOLS)}<small>Its cards cost you 1 mana less.</small><div class="head">Second school</div>${chips('second',SCHOOLS.filter(s=>s!==wish.cls))}<small>Your Zenith can come from either school, or from Balance. Each school keeps its own decks while the page is open.</small><footer><span></span><button class="red" id="becomeThis">${same?'Keep':'Play as'} ${schoolName(wish.cls)}</button></footer>`);
 }
 function askDelete(){
   const e=entries().find(x=>keyOf(x)===chosen),d=e.draft?e.draft.deck:e.deck;
-  openBox($('askBox'),`<header>${icon('',GOLD_)}<h3>${e.draft?'Discard':'Delete'} “${html(d.name)}”?</h3></header><i class="rule"></i><p>${e.draft?e.index>=0?'The saved deck underneath is kept.':'This draft has not been saved as a deck.':'This removes the deck. Your cards are kept.'}</p><footer><button class="teal" data-close>Keep It</button><button class="red" id="yes">${e.draft?'Discard':'Delete'}</button></footer>`);
+  openBox($('askBox'),`<header><h3>${e.draft?'Discard':'Delete'} “${html(d.name)}”?</h3></header><p>${e.draft?e.index>=0?'The saved deck underneath is kept.':'This draft has not been saved as a deck.':'This removes the deck. Your cards are kept.'}</p><footer><button class="teal" data-close>Keep it</button><button class="red" id="yes">${e.draft?'Discard':'Delete'}</button></footer>`);
   $('yes').onclick=()=>{const b=book();if(e.draft)dropDraft(e.draft.id);else{b.decks.splice(e.index,1);if(b.selected>e.index)b.selected--}closeDialogs();chosen=null;refresh();notify(`${d.name} ${e.draft?'discarded':'deleted'}`,true)};
 }
 root.addEventListener('click',e=>{
   if(held){held=false;return}
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.slot)pick(d.card);else if('school' in d){q.school=d.school;firstPage()}else if(d.mana){q.mana=+d.mana;firstPage()}
-  else if(d.deck){chosen=d.deck;drawDecks()}else if(d.edit)edit(d.edit);else if(d.look)inspect(d.look);
+  if(d.slot)pick(d.card);else if('school' in d)openTab(d.school);else if(d.mana){q.mana=+d.mana;firstPage()}
+  else if(d.deck){if(e.detail===2)edit(d.deck);else{chosen=d.deck;drawDecks()}}else if(d.edit)edit(d.edit);else if(d.look)inspect(d.look);
   else if(d.plus)add(d.plus);else if(d.minus)remove(d.minus);else if(d.zoom)zoom(d.zoom);
   else if(d.f){trial[d.f]=d.f==='mana'?+d.v:d.v;const y=$('filterBox').scrollTop;drawFilters();$('filterBox').scrollTop=y;$('filterBox').querySelector(`[data-f="${d.f}"][data-v="${d.v}"]`).focus({preventScroll:true})}
   else if(d.tab)goTab(d.tab);else if('shut' in d)inspect('');else if(d.appoint)appoint(d.appoint);
@@ -353,13 +409,12 @@ root.addEventListener('click',e=>{
   else if('close' in d)closeDialogs();
   else ({prev:()=>turn(-1),next:()=>turn(1),filters:()=>{trial={...q};drawFilters()},newOnly:()=>{q.newest=!q.newest;firstPage()},clearAll:()=>resetView(),resetFilters:()=>{Object.assign(trial,{type:'',rarity:'',ownership:'',...(phone()?{mana:-1,sort:'Featured'}:{})});drawFilters()},
     applyFilters:()=>{q=trial;closeDialogs();firstPage()},newDeck:()=>{editing=newDraft(null,{name:freeName('New deck'),chief:chiefOf(me.cls),list:[]});opened=JSON.stringify(editing.deck);tab='cards';resetView();toTop()},
-    becomeThis:()=>{if(wish.cls===me.cls&&wish.second===me.second)closeDialogs();else become(wish.cls,wish.second)},equip:()=>{const x=entries().find(x=>keyOf(x)===chosen);if(x.index<0||validate(x.deck))return notify(validate(x.deck)||'Finish this draft before equipping it.');book().selected=x.index;refresh();notify(x.deck.name+' equipped',true)},
-    delete:askDelete,back:()=>choosing||viewing?back():closeEditor(),rename:()=>{$('deckName').focus();$('deckName').select()},zenith:()=>chooseZenith(!choosing),saveDeck:save,
-    addThis:()=>add(viewing),makeZenith:()=>appoint(viewing),hint:()=>{if(viewing||choosing)back()},closeBook:()=>{if(editing){const m=leaveEditor();viewing='';choosing=false;resetView();if(m)notify(m)}closeDialogs();location.hash='builder'},
+    becomeThis:()=>{if(wish.cls===me.cls&&wish.second===me.second)closeDialogs();else become(wish.cls,wish.second)},equip:()=>{const x=entries().find(x=>keyOf(x)===chosen);if(x.index<0||validate(x.deck))return notify(validate(x.deck)||'Finish this draft before using it.');book().selected=x.index;refresh();notify(x.deck.name+' is in use',true)},
+    delete:askDelete,pageBack:back,back:()=>choosing||viewing?back():closeEditor(),rename:()=>{$('deckName').focus();$('deckName').select()},zenith:()=>chooseZenith(!choosing),saveDeck:save,
+    addThis:()=>add(viewing),makeZenith:()=>appoint(viewing),hint:back,closeBook:()=>{if(editing){const m=leaveEditor();viewing='';choosing=false;resetView();if(m)notify(m)}closeDialogs();location.hash='builder'},
     zoom:()=>$('zoom').hidden=true})[t.id]?.();
 });
 function edit(k){openDeck(entries().find(x=>keyOf(x)===k));tab='deck';resetView()}
-root.addEventListener('dblclick',e=>{const t=e.target.closest('[data-deck]');if(t)edit(t.dataset.deck)});
 $('cardSearch').oninput=e=>{q.text=e.target.value;firstPage()};$('sort').onchange=e=>{q.sort=e.target.value;firstPage()};
 $('deckName').oninput=e=>{editing.deck.name=e.target.value;drawStatus()};
 $('deckName').onkeydown=$('cardSearch').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
@@ -416,7 +471,7 @@ function become(cls,second){
 function fit(){
   if(root.hidden)return;const was=phone(),t=root.querySelector('.table'),w=t.clientWidth,h=innerHeight-t.getBoundingClientRect().top-scrollY,s=Math.min(w/1920,h/1080),tall=w<900||s<.42;
   stage.classList.toggle('tall',tall);t.classList.toggle('flat',tall);
-  t.style.height=tall?'':Math.max(h,1080*s)+'px';stage.style.transform=tall?'':`translate(${(w-1920*s)/2}px,${Math.max(0,(h-1080*s)/2)}px) scale(${s})`;root.classList.toggle('phone',tall);$('cardSearch').placeholder=w<700?'Search cards':'Search cards and effects';if(was!==tall)refresh();
+  t.style.height=tall?'':Math.max(h,1080*s)+'px';stop();stage.style.transform=tall?'':`translate(${(w-1920*s)/2}px,${Math.max(0,(h-1080*s)/2)}px) scale(${s})`;root.classList.toggle('phone',tall);if(was!==tall)refresh();
 }
 addEventListener('resize',fit);
 let shown=false;
@@ -425,6 +480,6 @@ window.DeckBook={
   state:()=>({me,books,serial,editing,opened}),
   restore(d){if(!SCHOOLS.includes(d?.me?.cls)||!d.books)return;({me,books,serial,editing,opened}=d);if(shown){drawPlayer();resetView()}},
   // for checks
-  test:{addError,validate:()=>validate(editing.deck),entries,cost,run,fresh,get deck(){return editing?.deck},get me(){return me}}
+  test:{flip,look:inspect,get leaf(){return leaf},addError,validate:()=>validate(editing.deck),entries,cost,run,fresh,get deck(){return editing?.deck},get me(){return me}}
 };
 })();
