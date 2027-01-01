@@ -261,19 +261,23 @@ function drawPhone(found){
   const want=found.map(c=>tiles[c.id]),box=$('phoneCards');
   if(want.length!==box.children.length||want.some((e,i)=>box.children[i]!==e))box.replaceChildren(...want);
 }
+// Makes a name smaller until it fits, but not below least, the same as fit() in the game's theme.gd.
+const pen=document.createElement('canvas').getContext('2d');
+const pxFor=(text,px,width,least)=>{for(;px>least;px--){pen.font=`400 ${px}px Belfry,Vellum,Georgia,serif`;if(pen.measureText(text).width<=width)break}return px};
+const fitName=()=>{$('deckName').style.fontSize=pxFor($('deckName').value,36,($('deckName').clientWidth||362)-8,phone()?17:24)+'px'};
 function drawDecks(){
   const list=entries();if(!list.some(e=>keyOf(e)===chosen))chosen=keyOf(list.find(e=>e.equipped)||list[0]);
-  const now=list.find(e=>keyOf(e)===chosen);
+  const now=list.find(e=>keyOf(e)===chosen),room=($('tiles').clientWidth&&Math.min(412,$('tiles').clientWidth)||412)-50;
   fill($('tiles'),list.map(e=>{
     const d=e.draft?e.draft.deck:e.deck,k=keyOf(e),open=k===chosen,n=d.list.length,size=`${n} card${n===1?'':'s'}`,why=open&&deleteError(e);
     const state=e.equipped?e.draft?'In use, with a draft':'In use':e.draft?'Draft, '+size.toLowerCase():size;
-    return `<div class="deck${open?' chosen':''}" style="${frame(d,open?'open_':'')}">${strip(d.chief,401,110,'wide')}<button class="pickdeck" data-key="${k}" data-deck="${k}" aria-pressed="${open}"><strong>${html(d.name)}</strong><span>${html(by[d.chief].name)}</span><small${e.equipped?' class="used"':''}>${e.equipped?icon('check'):''}${state}</small></button>${open?`<div class="acts"><button class="plink" data-key="e${k}" data-edit="${k}">${sign('edit')}Edit</button><button class="plink" data-key="x${k}" id="delete"${why?` disabled title="${html(why)}"`:''}>${sign('delete')}${e.draft?'Discard':'Delete'}</button></div>`:''}</div>`}).join(''));
+    return `<div class="deck${open?' chosen':''}" style="${frame(d,open?'open_':'')}">${strip(d.chief,401,110,'wide')}<button class="pickdeck" data-key="${k}" data-deck="${k}" aria-pressed="${open}"><strong style="font-size:${pxFor(d.name,29,room,20)}px">${html(d.name)}</strong><span>${html(by[d.chief].name)}</span><small${e.equipped?' class="used"':''}>${e.equipped?icon('check'):''}${state}</small></button>${open?`<div class="acts"><button class="plink" data-key="e${k}" data-edit="${k}">${sign('edit')}Edit</button><button class="plink" data-key="x${k}" id="delete"${why?` disabled title="${html(why)}"`:''}>${sign('delete')}${e.draft?'Discard':'Delete'}</button></div>`:''}</div>`}).join(''));
   $('equip').textContent=now.equipped?'In use':'Use this deck';$('equip').disabled=now.equipped||now.index<0;
 }
 function drawEditor(){
   const d=editing.deck,ids=[...new Set(d.list)].sort((a,b)=>{const x=by[a],y=by[b];
     if(x.school!==y.school)return x.school===me.cls?-1:y.school===me.cls?1:x.school<y.school?-1:1;return cost(a)-cost(b)||(x.name<y.name?-1:1)});
-  if($('deckName').value!==d.name)$('deckName').value=d.name;
+  if($('deckName').value!==d.name)$('deckName').value=d.name;fitName();
   $('zenith').innerHTML=strip(d.chief,401,110,'wide')+`<span>Zenith<strong>${html(by[d.chief].name)}</strong></span>${icon('next')}`;$('zenith').style.setProperty('--b',`url(art/decks/${by[d.chief].school}.webp)`);$('zenith').setAttribute('aria-pressed',String(choosing));$('zenith').dataset.card=d.chief;
   fill($('pile'),ids.map(id=>`<div class="line" data-card="${id}">${strip(id,410,52,'thin')}<button class="open" data-key="o${id}" data-look="${id}" title="${html(by[id].name)}"><b>${cost(id)}</b><strong>${html(by[id].name)}</strong></button><button class="sign" data-key="-${id}" data-minus="${id}" aria-label="Remove a copy of ${html(by[id].name)}">${icon('minus')}</button><b class="n">${times(d.list,id)}</b><button class="sign" data-key="+${id}" data-plus="${id}" aria-label="Add a copy of ${html(by[id].name)}"${addError(id)?' disabled':''}>${icon('plus')}</button></div>`).join(''));
   $('pileHint').hidden=!!ids.length;
@@ -423,7 +427,7 @@ root.addEventListener('click',e=>{
 });
 function edit(k){openDeck(entries().find(x=>keyOf(x)===k));tab='deck';resetView()}
 $('cardSearch').oninput=e=>{q.text=e.target.value;firstPage()};$('sort').onchange=e=>{q.sort=e.target.value;firstPage()};
-$('deckName').oninput=e=>{editing.deck.name=e.target.value;drawStatus()};
+$('deckName').oninput=e=>{editing.deck.name=e.target.value;fitName();drawStatus()};
 $('deckName').onkeydown=$('cardSearch').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 
 // Hold a card, by mouse or finger, or right-click it, for its details.
@@ -483,7 +487,7 @@ function fit(){
 addEventListener('resize',fit);
 let shown=false;
 window.DeckBook={
-  show(on){root.hidden=!on;if(!on){document.documentElement.classList.remove('sheet-open');return}if(!shown){shown=true;drawPlayer();refresh()}else if(viewing)refresh();fit()},
+  show(on){root.hidden=!on;if(!on){document.documentElement.classList.remove('sheet-open');return}if(!shown){shown=true;drawPlayer();refresh();document.fonts.load('29px Belfry').then(refresh)}else if(viewing)refresh();fit()},
   state:()=>({me,books,serial,editing,opened}),
   restore(d){if(!SCHOOLS.includes(d?.me?.cls)||!d.books)return;({me,books,serial,editing,opened}=d);if(shown){drawPlayer();resetView()}},
   // for checks
