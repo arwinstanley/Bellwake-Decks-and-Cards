@@ -6,21 +6,25 @@
 <meta name="theme-color" content="#120b09"><link rel="icon" href="art/emblem.svg">
 <style>
 @font-face{font-family:"Belfry";font-display:swap;src:url(fonts/Bellwake-Belfry.ttf) format("truetype")}
-@font-face{font-family:"Alegreya";font-weight:500;font-display:swap;src:url(fonts/Alegreya_500Medium.woff2) format("woff2")}
-@font-face{font-family:"Alegreya";font-weight:700;font-display:swap;src:url(fonts/Alegreya_700Bold.woff2) format("woff2")}
+@font-face{font-family:"Vellum";font-weight:100 600;font-display:swap;src:url(fonts/Bellwake-Vellum.woff2) format("woff2")}
+@font-face{font-family:"Vellum";font-weight:700;font-display:swap;src:url(fonts/Bellwake-Belfry.ttf) format("truetype")}
 /* the game's colours: Interface/look.gd */
-:root{color-scheme:light;--dark:#120b09;--ink:#2a1911;--soft:#5b3d28;--edge:#7a5b3a;--field:#fff6df66;--cream:#ece3d0;--gold:#d8b67c;--title:Belfry,Alegreya,Georgia,serif;
---button:linear-gradient(#571d1f,#441416);--night:linear-gradient(#13293e,#0c1c2c)}
+:root{color-scheme:light;--dark:#120b09;--ink:#2a1911;--soft:#5b3d28;--edge:#7a5b3a;--field:#fff6df66;--cream:#fff1d3;--gold:#f8cf84;--title:Belfry,Vellum,Georgia,serif;
+--button:linear-gradient(#7d1b18,#5b1210);--night:linear-gradient(#13293e,#0c1c2c)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--dark) url(art/table.webp) 50% 0/max(100vw,1440px);color:var(--ink);font:500 19px/1.45 Alegreya,Georgia,serif;overflow-x:clip}
+body{margin:0;background:var(--dark) url(art/table.webp) 50% 0/max(100vw,1440px);color:var(--ink);font:500 19px/1.45 Vellum,Georgia,serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--title);font-weight:400;line-height:1.1;margin:0}
 h1{font-size:30px;color:var(--gold)}h2{font-size:30px}h3{font-size:24px}p{margin:0}
 button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;padding:8px 16px;border-radius:5px;border:2px solid var(--edge);background:var(--field);cursor:pointer;font-weight:500}
 button:hover{border-color:var(--ink)}
 :focus-visible{outline:2px solid #8f3216;outline-offset:2px}
-.main,.dark{border-color:#8d6f43;color:var(--cream);text-shadow:0 2px 3px #07090dbf}.main{background:var(--button);font-family:var(--title);font-size:22px}.dark{background:var(--night)}
-.main:hover,.dark:hover{border-color:var(--gold);filter:brightness(1.2)}
+/* the frames of the deck book: navy, red for the main or chosen one, honey cloth on paper */
+.main,.dark,#mine button,.tools button,#roles button{border:0 solid;border-image:url(art/frame_blue.webp) 64 fill/21.33px/8px;background:none;color:#fffaf0;font-family:var(--title);font-weight:400;text-shadow:0 2px 3px #07090dbf}
+.main,#mine button[aria-pressed=true],#roles button[aria-pressed=true]{border-image-source:url(art/frame_button.webp)}.main{font-size:22px}
+:is(.main,.dark,#mine button,.tools button,#roles button):hover{filter:brightness(1.25)}
+.pick button,#book article button{border:0 solid;border-image:url(art/frame_honey.webp) 64 fill/13px/5px round;background:none;font-family:var(--title);font-weight:400}.pick button:hover,#book article button:hover{color:#8f3216}
+.pick button[aria-pressed=true]{border-image-source:url(art/frame_sewnred.webp);color:#fffaf0}[aria-pressed=true]>.swatch{box-shadow:0 0 0 1.5px #fffaf0cc}
 button:disabled{opacity:.5;cursor:default}
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:13px 24px;background:#120b09;border-bottom:2px solid #7d633e}
 header h1{flex:1 1 280px}
@@ -28,7 +32,7 @@ header h1{flex:1 1 280px}
 .stage{position:sticky;top:16px;align-self:start;display:grid;gap:12px;color:var(--cream)}
 #face{display:block;width:100%;max-width:min(400px,calc((100vh - 190px)*.673));min-width:240px;margin:auto;aspect-ratio:400/594;border-radius:5%/3.4%;filter:drop-shadow(0 8px 18px #0009)}
 #face.old{opacity:.35}
-.row{display:flex;flex-wrap:wrap;gap:8px}.mid{justify-content:center}
+.row{display:flex;flex-wrap:wrap;gap:14px}.mid{justify-content:center}
 .sheet{background:#cbb07d url(art/paper.webp) 50% 0/800px;box-shadow:0 6px 24px #000a,inset 0 0 34px #6b451f66;border-radius:5px;padding:30px;display:grid;gap:30px}
 section{display:grid;gap:14px}
 label,.lab{display:grid;gap:5px;font-weight:700;font-size:20px}
@@ -36,14 +40,11 @@ label small,.lab small,.tip{font-weight:500;font-size:17px;line-height:1.3;color
 input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:2px solid var(--edge);border-radius:5px;background:var(--field);font-weight:500}
 textarea{resize:vertical;min-height:76px;line-height:1.45}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:start}.lab{align-content:start}
-.pick button[aria-pressed=true]{background:var(--button);color:#f8efdc;border-color:#8d6f43}
+.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:start}.lab{align-content:start}
 .swatch{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px;background:var(--c)}
 .school{background:#fff6df66;border-radius:5px;padding:12px 14px}
 .tools{padding:14px 24px 0;max-width:1240px;margin:auto}
-#mine{display:flex;flex-wrap:wrap;gap:8px;padding:14px 24px 0;max-width:1240px;margin:auto}
-#mine button,.tools button{background:var(--night);color:var(--cream);border-color:#7d633e}
-#mine button[aria-pressed=true]{background:var(--button);border-color:var(--gold);color:#f8efdc}
+#mine{display:flex;flex-wrap:wrap;gap:14px;padding:14px 24px 0;max-width:1240px;margin:auto}
 #state,#hints{border:2px solid #7d633e;border-radius:6px;padding:12px 14px;background:var(--night);font-size:18px;line-height:1.35}
 #state.bad{background:var(--button)}#state strong{display:block}
 #state ul{margin:6px 0 0;padding-inline-start:20px}

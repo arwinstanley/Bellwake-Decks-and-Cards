@@ -170,19 +170,19 @@ root.innerHTML=`
  <i class="wood"></i><i class="wood l"></i><i class="wood r"></i><i class="wood u"></i><i class="wood d"></i><i class="cover"></i>
  ${TABS.map(tabOf).join('')}
  <div class="pages">
-  <div class="at heading" id="heading" ${box(92,62,628,128)}><h2 id="bookTitle"></h2><span id="bookSub"></span></div>
+  <i class="at cloth top1" ${box(85,67,635,127)}></i><div class="at heading" id="heading" ${box(108,64,612,130)}><h2 id="bookTitle"></h2><span id="bookSub"></span></div>
   <button class="at word" id="pageBack" ${box(84,72,384,120)}></button>
   <div class="grid" id="grid"><div class="top">
-   <label class="at search" ${box(722,72,1006,118)}>${icon('search')}<input id="cardSearch" type="search" maxlength="60" placeholder="Search" aria-label="Search cards and effects" autocomplete="off" enterkeyhint="search"></label>
-   <button class="at word" id="filters" ${box(1022,70,1144,120)}></button><i class="at line-h" ${box(1150,82,1151.5,108)}></i><button class="at word" id="newOnly" title="Show only the newest cards" ${box(1158,70,1262,120)}>Newest</button>
+   <label class="at search" ${box(722,73,984,121)}>${icon('search')}<input id="cardSearch" type="search" maxlength="60" placeholder="Search" aria-label="Search cards and effects" autocomplete="off" enterkeyhint="search"></label>
+   <button class="at honey" id="filters" ${box(996,73,1132,121)}></button><button class="at honey" id="newOnly" title="Show only the newest cards" ${box(1140,73,1260,121)}>Newest</button>
    <div class="ribbons">${TABS.map(ribbon).join('')}</div></div>
    <div class="phonecards" id="phoneCards"></div>
    <div class="cards"><div class="at" ${box(93,137,628,885)}>${[0,1,2,3].map(slot).join('')}</div><div class="at" ${box(722,137,1257,885)}>${[4,5,6,7].map(slot).join('')}</div></div>
    <div class="at empty" id="empty" ${box(140,400,580,620)} hidden><h3>No cards match</h3><button class="word" id="clearAll">Clear search and filters</button></div>
-   <button class="at hintrow" id="hint" ${box(88,897,632,937)}></button><span class="at hintrow right" id="hintRight" ${box(722,897,1256,937)}>${TOUCH?'Hold a card for details':'Hold Alt for a big view, right-click for details'}</span>
-   <div class="at manas" ${box(92,958,628,1010)}>Mana<span id="manas"></span></div>
-   <div class="pager"><button class="at word" id="prev" aria-label="Page back" ${box(716,961,762,1007)}>${icon('prev')}</button><span class="at" id="pageNo" ${box(762,958,928,1010)}></span><button class="at word" id="next" aria-label="Next page" ${box(928,961,974,1007)}>${icon('next')}</button>
-   <label class="at sortlabel" for="sort" ${box(1020,958,1100,1010)}>Sort</label><select class="at" id="sort" aria-label="Order of the cards" ${box(1106,961,1258,1007)}>${SORTS.map(s=>option(s)).join('')}</select></div>
+   <button class="at honey hintrow" id="hint" ${box(88,895,412,935)}></button><span class="at hintrow right" id="hintRight" ${box(722,897,1256,937)}>${TOUCH?'Hold a card for details':'Hold Alt for a big view, right-click for details'}</span>
+   <i class="at cloth brown" ${box(85,955,635,1013)}></i><div class="at manas" ${box(106,958,622,1010)}>Mana<span id="manas"></span></div>
+   <div class="pager"><i class="at cloth" ${box(716,960,978,1008)}></i><i class="at cloth" ${box(1016,960,1260,1008)}></i><button class="at word" id="prev" aria-label="Page back" ${box(722,961,768,1007)}>${icon('prev')}</button><span class="at" id="pageNo" ${box(762,958,928,1010)}></span><button class="at word" id="next" aria-label="Next page" ${box(926,961,972,1007)}>${icon('next')}</button>
+   <label class="at sortlabel" for="sort" ${box(1014,958,1094,1010)}>Sort</label><select class="at" id="sort" aria-label="Order of the cards" ${box(1100,961,1252,1007)}>${SORTS.map(s=>option(s)).join('')}</select></div>
   </div>
  </div>
  <div class="details" id="details" role="region" aria-label="Card details" hidden></div>
@@ -299,7 +299,7 @@ function drawDetails(){
   const long=(parts[0][1]+parts[1][1]+(my?'':parts[2][1])).length>(my?180:340),n=editing?times(editing.deck.list,id)+(editing.deck.chief===id):0,words=keywords(id);
   $('details').innerHTML=`<button class="framed sign phoneshut" data-shut aria-label="Close">${icon('cross')}</button><button class="at bigcard" data-zoom="${id}" data-card="${id}" ${box(144,140,576,781.5)}><span class="face">${face(id)}</span></button>
    <span class="at set" ${box(92,806,628,846)}>Harbor Tales</span><span class="at own" ${box(92,846,628,880)}>${owned(id)} owned${editing?`, ${n} in this deck`:''}</span>
-   <b class="at kind" ${box(722,80,1256,118,';color:'+ink)}>${icon(c.school)}${one}, ${my?'Mythic ':''}${c.type}</b>
+   <b class="at kind" ${box(722,80,1256,118,';color:'+ink)}>${icon(c.school)}School of ${one}, ${my?'Mythic ':''}${c.type}</b>
    <h3 class="at" ${box(722,124,1256,190)}>${html(c.name)}</h3><i class="at line-h" ${box(722,204,1256,205.5)}></i>
    <div class="at parts${long?' long':''}" ${box(722,226,1256,736)}>${parts.map(p=>`<h4 style="color:${ink}">${p[0]}</h4><p>${p[1]}</p>`).join('')}${words.length?`<div class="tallwords">${words.map(w=>`<p>${w}</p>`).join('')}</div>`:''}</div><i class="at line-h" ${box(722,744,1256,745.5)}></i>
    <b class="at cost" ${box(722,758,1256,794,';color:'+ink)}>You pay ${cost(id)} mana. ${one} mages pay ${c.fee}, others ${c.base}.</b>
