@@ -62,13 +62,17 @@ dialog::backdrop{background:#08050dcc}dialog>*+*{margin-top:12px}dialog textarea
 #peek{display:block;position:fixed;right:12px;bottom:12px;z-index:4;background:var(--button);color:var(--cream);border-color:var(--gold)}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 header nav{display:flex;gap:6px;flex:1 1 auto}header h1{flex:0 1 auto;font-size:30px;text-shadow:0 2px 3px #000;margin-right:12px}
-header nav a{display:grid;place-items:center;min-height:44px;padding:4px 14px 6px;color:var(--cream);font-size:21px;text-decoration:none;text-align:center}header nav a:hover{color:var(--gold)}header nav a[aria-current]{color:var(--gold);box-shadow:inset 0 -3px var(--gold)}
+header nav a{display:flex;justify-content:center;align-items:center;min-height:44px;padding:4px 14px 6px;color:var(--cream);font-size:21px;text-decoration:none;text-align:center}header nav a:hover{color:var(--gold)}header nav a[aria-current]{color:var(--gold);box-shadow:inset 0 -3px var(--gold)}
 .sent{font-size:18px;text-align:center}.words{display:grid;gap:8px;margin:0}.words div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px}.words dt{font-weight:700}.words dd{margin:0}
 #make .savebig{min-height:56px;font-size:26px}
-@media(max-width:820px){header{gap:6px;padding-block:8px}header h1{font-size:25px;flex:1 1 100%;margin:0}header nav{display:grid;grid-template-columns:1fr 1fr;flex:1 1 100%}header nav a{padding:4px;min-height:42px;font-size:19px}.tools{flex-wrap:nowrap}.tools button{flex:1 1 auto;padding-inline:8px;font-size:18px}#make :is(input,textarea,select){font-size:18px}}
+@media(max-width:820px){header{gap:6px;padding-block:8px}header h1{font-size:25px;flex:1 1 100%;margin:0}header nav{display:grid;grid-template-columns:auto auto auto;flex:1 1 100%}header nav a span{display:none}header nav a{padding:4px;min-height:42px;font-size:19px}.tools{flex-wrap:nowrap}.tools button{flex:1 1 auto;padding-inline:8px;font-size:18px}#make :is(input,textarea,select){font-size:18px}}
+#notes{display:grid;gap:28px;max-width:860px;margin:auto;padding:24px}#notes .sheet{display:block;padding:34px 40px 40px}
+#notes time{display:block;font-size:20px;font-weight:700;color:#8f3216}#notes h2{font-size:38px;margin:2px 0 16px;text-wrap:balance}#notes h2~h2{font-size:32px;margin:0 0 14px}#notes h3{font-size:25px;margin:24px 0 10px;color:#8f3216}
+#notes hr{border:0;border-top:2px solid #7a5b3a80;margin:30px 0 24px}#notes .gap{height:14px}#notes :is(hr,h2,h3)+.gap,#notes .gap:has(+hr){display:none}#notes ul{margin:4px 0 0;padding-inline-start:22px}#notes b{font-weight:700}
+@media(max-width:820px){#notes{padding:12px}#notes .sheet{padding:22px 18px 28px}#notes h2{font-size:31px}#notes h2~h2{font-size:28px}}
 </style><link rel="stylesheet" href="decks.css"></head><body>
 <header><h1>Bellwake card builder</h1>
-<nav aria-label="Pages"><a href="#builder" id="toMake">Make a card</a><a href="#collection" id="toDecks">Collection and decks</a></nav></header>
+<nav aria-label="Pages"><a href="#builder" id="toMake">Make a card</a><a href="#collection" id="toDecks">Collection<span>&nbsp;and decks</span></a><a href="#notes" id="toNotes">Patch notes</a></nav></header>
 <div id="make">
 <div class="tools row"><button id="new">New card</button><button id="open">Open file</button><button id="save">Save to file</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 <nav id="mine" aria-label="My cards"></nav>
@@ -125,8 +129,9 @@ header nav a{display:grid;place-items:center;min-height:44px;padding:4px 14px 6p
 </main></div>
 </div>
 <div id="decks" hidden></div>
+<main id="notes" hidden></main>
 <button id="peek">See the card</button>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 <dialog id="box"><h2>Your card file</h2><p id="boxNote"></p><textarea id="raw" readonly aria-label="Card file"></textarea><div class="row"><button id="copy" class="main">Copy</button><button id="shut">Close</button></div></dialog>
-<script src="letters.js"></script><script src="book.js"></script><script src="press.js"></script><script src="maker/ink.js"></script><script src="paint.js"></script><script src="cards.js"></script><script src="decks.js"></script><script src="inbox.js"></script><script src="builder.js"></script>
+<script src="letters.js"></script><script src="book.js"></script><script src="press.js"></script><script src="maker/ink.js"></script><script src="paint.js"></script><script src="cards.js"></script><script src="decks.js"></script><script src="inbox.js"></script><script src="notes.js"></script><script src="builder.js"></script>
 </body></html>

@@ -252,8 +252,11 @@ window.CardMaker={async review(row){
 }};
 
 const start=d=>{let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}accept(d)||accept(old);show()};
-const showPage=()=>{const decks=location.hash==='#collection';$('make').hidden=decks;$('peek').style.visibility=decks?'hidden':'';
-  $('toMake').toggleAttribute('aria-current',!decks);$('toDecks').toggleAttribute('aria-current',decks);window.DeckBook.show(decks);scrollTo(0,0)};
+// The date is set when the notes go up, and shown as the day it is where the reader lives.
+$('notes').innerHTML=NOTES.map(n=>`<article class="sheet"><time datetime="${n.time}">${new Date(n.time).toLocaleDateString('en-US',{dateStyle:'long'})}</time><h2>${n.title}</h2>${n.html}</article>`).join('');
+const showPage=()=>{const page={'#collection':'toDecks','#notes':'toNotes'}[location.hash]||'toMake',decks=page==='toDecks';
+  $('make').hidden=page!=='toMake';$('notes').hidden=page!=='toNotes';$('peek').style.visibility=page==='toMake'?'':'hidden';
+  for(const id of ['toMake','toDecks','toNotes'])$(id).toggleAttribute('aria-current',id===page);window.DeckBook.show(decks);scrollTo(0,0)};
 addEventListener('hashchange',showPage);
 start(null);showPage();
 window.claude?.hot?.snapshot(()=>({...S,decks:window.DeckBook.state()}));
