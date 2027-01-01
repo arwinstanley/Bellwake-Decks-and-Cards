@@ -24,7 +24,7 @@ async function type(card,font,hand,top){
   const kids=[...g.children],role=x=>x.getAttribute('data-role'),at=r=>kids.findIndex(x=>role(x)===r),n=at('name'),t=at('target'),q=at('rarity');
   kids.forEach((x,i)=>{if(x.tagName==='defs')return;if(i<=n||role(x)==='mana'||i>q+1)x.remove();else if(i>t)x.setAttribute('transform','translate(0 -3.3333) '+(x.getAttribute('transform')||''))});
   const make=(tag,s,o={})=>{const w=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in o)w.setAttribute(k,o[k]);w.textContent=s;return w};
-  g.append(make('text',card.name,{x:235,y:e.boundary+(my?84:71),'text-anchor':'middle','font-family':'Belfry','font-size':size(card.name,my?39:46,408,'E')/1.5,fill:'#fff3dc'}));
+  g.append(make('text',card.name,{x:my?200:235,y:e.boundary+(my?84:71),'text-anchor':'middle','font-family':'Belfry','font-size':size(card.name,my?39:46,my?366:408,'E')/1.5,fill:'#fff3dc'}));
   svg.prepend(make('style',`@font-face{font-family:Belfry;src:url(${font})}`));
   const [,x]=sheet();x.drawImage(await svgPic(svg),0,0);return {top,words:x.getImageData(0,0,W,H)};
 }

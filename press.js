@@ -76,9 +76,11 @@ function drawFace(c,hand=false,boundary=0){
     }
     put(`<g aria-label="${esc(s.replaceAll('\u2060',''))}" data-role="${role}">${nodes.join('')}</g>`);
   };
+  // On a Mythic, name and type stand in the middle under the seal, with free ground (air) below the type. At rest that ground is the foot of the card.
+  const center=my?200:235,wide=my?244:277,air=my?20:0;
   let y=my?245:291,p=null,off=0;
   const plan=o=>{
-    const base=y-o+(my?112:99);
+    const base=y-o+(my?112:99)+air;
     if(eq){
       for(let step=40;step>31;step--){
         const z=step/2,lead=z*1.16,a=wrap(c.face,z,346,'I',5),b=wrap(c.passiveFace,z,346,'I',5);
@@ -109,13 +111,13 @@ function drawFace(c,hand=false,boundary=0){
   put(`<path d="${curve}" fill="none" stroke="#865820" stroke-width="5"/><path d="${curve}" fill="none" stroke="#edce92" stroke-width="2.65"/>`);
   put(move(0,y-5,rank.band));
   const name=y+(my?84:71),typ=name+28,pin=y+(my?85:76),title=c.type.toUpperCase(),w=measure(title,20.4,'B',2.4),cost=String(c.mana);
-  label(235,name,c.name,fit(c.name,277,my?38.5:46,22,'E'),{f:'E',role:'name',maxw:278});
-  label(235,typ,title,20.4,{color:GOLD,f:'B',sp:2.4,role:'type',maxw:235});
-  for(const d of [-1,1])put(line(235+d*(w/2+8),typ-7,235+d*(w/2+26),typ-7)+gem(235+d*(w/2+28),typ-7,2.9));
+  label(center,name,c.name,fit(c.name,wide,my?38.5:46,my?18:22,'E'),{f:'E',role:'name',maxw:wide+1});
+  label(center,typ,title,20.4,{color:GOLD,f:'B',sp:2.4,role:'type',maxw:235});
+  for(const d of [-1,1])put(line(center+d*(w/2+8),typ-7,center+d*(w/2+26),typ-7)+gem(center+d*(w/2+28),typ-7,2.9));
   label(47,pin+17,cost,fit(cost,54,56,31,'F'),{color:GOLD,f:'F',role:'mana',maxw:55});
-  put(move(0,pin,SPIRES.pin));
+  if(!my)put(move(0,pin,SPIRES.pin));
   const block=groups.reduce((n,[t,l])=>n+lead*l.length+(t?25:0),0)+(eq?7:0);
-  let pos=typ+(510-typ-block)*.5+1;
+  let pos=typ+air+(510-typ-air-block)*.5+1;
   groups.forEach(([t,l],k)=>{
     if(k)pos+=7;
     if(t){label(200,pos+20,t,fit(t,348,21.5,14.2,'B'),{color:tint,f:'B',role:'ability'});pos+=25}
