@@ -12,7 +12,12 @@
 .spread{position:relative}
 .icon{display:inline-block;flex:none;width:28px;height:28px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .face{position:relative;display:block;aspect-ratio:600/891}.face img,.peek img{display:block;width:100%;height:100%;object-fit:contain}
-.price{position:absolute;left:5%;width:13.333%;height:10.101%;background-repeat:no-repeat}
+.price{position:absolute;left:5%;width:13.333%;height:10.101%;background:url(faces/prices.webp) var(--n)/2200% 100% no-repeat,url(faces/grounds.webp) var(--g,0 0)/var(--gs,0 0) no-repeat}
+.zen,.zen>*,.sash{position:absolute;inset:0;display:block}.zen .well{inset:1.796% 2.167% 1.684% 2.333%;border-radius:2.8%/1.86%;overflow:hidden}.zen .sill{bottom:1.908%;overflow:hidden}.zen .sash{bottom:auto;height:101.945%;transform:translateY(var(--drop))}.zen .well img{height:auto;transform:translateY(var(--rest))}
+.zen :is(.sash,.well img){transition:transform .36s cubic-bezier(.3,.9,.3,1)}
+:is(.slot,.bigcard,.zoom):focus-visible .zen .sash,.peek .sash,.zoom.up .sash{transform:none;transition-duration:.56s}:is(.slot,.bigcard,.zoom):focus-visible .well img,.peek .well img,.zoom.up .well img{transform:translateY(var(--up));transition-duration:.56s}
+@media(hover:hover){:is(.slot,.bigcard,.look,.zoom .face):hover .sash{transform:none;transition-duration:.56s}:is(.slot,.bigcard,.look,.zoom .face):hover .well img{transform:translateY(var(--up));transition-duration:.56s}}
+@media(prefers-reduced-motion:reduce){.zen :is(.sash,.well img){transition:none}}
 .strip{position:absolute;inset:2px;background-repeat:no-repeat;pointer-events:none}
 .strip.wide{-webkit-mask:linear-gradient(90deg,#0000 28%,#0002 36%,#0008 50%,#000d 64%,#000 72%);mask:linear-gradient(90deg,#0000 28%,#0002 36%,#0008 50%,#000d 64%,#000 72%)}
 .strip.chief{-webkit-mask:linear-gradient(90deg,#0000 15%,#0008 45%,#000 75%,#000 80%,#0009 90%,#0002 100%);mask:linear-gradient(90deg,#0000 15%,#0008 45%,#000 75%,#000 80%,#0009 90%,#0002 100%)}
@@ -129,7 +134,7 @@ aside h2{display:grid;place-items:center;font-size:48px;color:var(--cream);text-
 .tall .empty{padding:50px 0}
 /* the deck screen */
 .tall aside{min-height:calc(100vh - 64px);padding:14px 14px 24px;background:#0f3346}
-.tall aside h2{font-size:32px;margin-bottom:12px}.tall .list>.rule{display:none}.tall .scroll{overflow:visible}.tall .tiles{gap:14px;margin-bottom:10px;padding:0}.tall .deck{width:100%;height:108px}.tall .strip:is(.wide,.chief){background-size:cover!important;background-position:50% 16%!important}.tall .pickdeck strong{font-size:26px;max-width:calc(100% - 44px)}.tall .pickdeck span{font-size:17px;max-width:calc(100% - 44px)}.tall .deck .round{top:31px}
+.tall aside h2{font-size:32px;margin-bottom:12px}.tall .list>.rule{display:none}.tall .scroll{overflow:visible}.tall .tiles{gap:14px;margin-bottom:10px;padding:0}.tall .deck{width:100%;height:108px}.tall .strip:is(.wide,.chief){background-size:cover!important;background-position:50%!important}.tall .pickdeck strong{font-size:26px;max-width:calc(100% - 44px)}.tall .pickdeck span{font-size:17px;max-width:calc(100% - 44px)}.tall .deck .round{top:31px}
 #decks .tall .quiet{min-height:46px;width:49%}#decks .tall .red{width:100%;height:68px;font-size:27px}
 .tall .editor{display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,1fr) 46px;gap:8px 10px;align-items:center}.tall .editor>:is(.rule,.zenith,.pile,.hint,.status,.red){grid-column:1/-1}.tall .editor>.caps,.tall .editor>.soft,#decks .tall #deckName{grid-column:span 2}#decks .tall .editor>.caps:first-of-type,.tall .editor>.hint{grid-column:1/-1}#decks .tall .editor>.sign{width:46px;height:46px}#decks .tall #deckName{width:100%;min-width:0;height:48px;font-size:27px;text-overflow:ellipsis}
 .tall .editor>[hidden]{display:none}#decks .tall .zenith{height:78px}.tall .editor>:is(.caps,.soft){white-space:nowrap}.tall .editor>.hint{white-space:normal;padding:26px}.tall :is(.count,.mythics){grid-column:span 2;white-space:nowrap}.tall .line{width:100%}.tall .pile{gap:9px}#decks .tall .line .sign{width:48px;height:56px}

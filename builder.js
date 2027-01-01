@@ -69,14 +69,38 @@ function advice(c){
 }
 
 // ---- drawing ----
-const src=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+// The same frames, lettering and ink as the printed cards (paint.js, maker/). Everything is fetched once.
+const once=f=>{let p;return ()=>p??=f().catch(e=>{p=null;throw e})};
+const tools=once(async()=>{
+  const data=await(await fetch('fonts/Bellwake-Belfry.ttf')).blob(),font=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(data)});
+  await document.fonts.load('40px Belfry');
+  const g=await CardPaint.pic('maker/grain.webp'),[,x]=CardPaint.sheet(1024,1024);x.drawImage(g,0,0);const d=x.getImageData(0,0,1024,1024).data;
+  return {font,grain:Uint8Array.from({length:1048576},(_,i)=>d[i*4])};
+});
+const frames={},frame=n=>frames[n]??=CardPaint.pic(n+'.webp').catch(e=>{delete frames[n];throw e});
+// Draws a card with the school's mark in place of its painting. c comes from printable().
+async function paint(c,inHand){
+  const {font,grain}=await tools(),my=mythic(c),{W,H}=CardPaint,ink=(d,w,h,o)=>new ImageData(BookclothInk.apply(d.data,w,h,grain,o),w,h);
+  const first=await CardPaint.type(c,font,false),{top,words}=my&&inHand?await CardPaint.type(c,font,true,first.top):first;
+  const under=await frame('maker/'+c.school+(my?'':'-Common')),text=ink(words,W,H,{role:'card',manaTop:top}),[card,x]=CardPaint.sheet();
+  x.save();x.beginPath();x.roundRect(12,12,576,my?860:500,18);x.clip();x.drawImage(await CardPaint.blank(c,top),0,0);x.restore();
+  x.drawImage(my?CardPaint.panel(under,top,text,c):CardPaint.face(under,text),0,0);if(my)x.drawImage(await frame(`faces/${c.school}-ring`),0,0);
+  const [cell,y]=CardPaint.sheet(80,90);y.putImageData(ink(CardPaint.prices([c.mana]),80,90,{role:'mana'}),0,0);x.drawImage(cell,30,top);
+  return card;
+}
+let turn=0,job=null;
+function preview(p,inHand){ // typing may be faster than drawing: only the newest card counts
+  const mine=++turn;drawn=null;job=(job||Promise.resolve()).then(async()=>{if(mine!==turn)return;
+    try{const c=await paint(p,inHand);if(mine===turn){drawn=c;$('face').src=c.toDataURL('image/webp',.95);$('png').disabled=false}}
+    catch(e){console.error(e);if(mine===turn)toast('The card picture did not load. Check your connection.')}});
+}
 function printable(c){const f=k=>String(c[k]).trim()||'…';return {...c,mana:Number.isInteger(c.mana)&&c.mana>=0&&c.mana<100?c.mana:0,name:c.name.trim()||'New card',face:f('face'),target:f('target'),active:f('active'),passiveName:f('passiveName'),passiveFace:f('passiveFace')}}
 function list(el,head,items){el.textContent='';if(!items.length)return;const b=document.createElement('strong'),u=document.createElement('ul');b.textContent=head;for(const t of items){const l=document.createElement('li');l.textContent=t;u.append(l)}el.append(b,u)}
 function fitErrors(c){try{const p=printable(c),e=drawFace(p);if(mythic(c))drawFace(p,true,e.boundary);return []}catch(e){return [e.message]}}
 function draw(){
   const c=card(),bad=problems(c);let misfit='';
-  try{const p=printable(c),e=drawFace(p);drawn=e;if(mythic(c)){const h=drawFace(p,true,e.boundary);if(hand)drawn=h}$('face').src=src(drawn.svg);$('face').className=''}
-  catch(e){misfit=e.message;drawn=null;$('face').className='old'}
+  try{const p=printable(c),e=drawFace(p);if(mythic(c))drawFace(p,true,e.boundary);preview(p,hand);$('face').className=''}
+  catch(e){misfit=e.message;turn++;drawn=null;$('face').className='old'}
   $('face').alt=`${c.name||'New card'}, ${c.mana} mana ${c.school} ${c.type}. ${c.face}`;
   if(misfit)bad.unshift(misfit);
   $('state').className=misfit?'bad':'';
@@ -174,8 +198,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('raw').val
 $('shut').onclick=()=>$('box').close();
 $('png').onclick=async()=>{
   const c=card();try{
-    const im=new Image();im.src=src(drawn.svg);await im.decode();const v=document.createElement('canvas');v.width=800;v.height=1188;v.getContext('2d').drawImage(im,0,0,800,1188);
-    const blob=await new Promise(r=>v.toBlob(r,'image/png'));await save((c.name.trim().replace(/[^A-Za-z0-9]+/g,'-')||'card')+(mythic(c)&&hand?'-hand':'')+'.png',blob);toast('Picture saved.');
+    const blob=await new Promise(r=>drawn.toBlob(r,'image/png'));await save((c.name.trim().replace(/[^A-Za-z0-9]+/g,'-')||'card')+(mythic(c)&&hand?'-hand':'')+'.png',blob);toast('Picture saved.');
   }catch{toast('The picture could not be saved here. A screenshot works too.')}
 };
 $('open').onclick=()=>$('file').click();
@@ -209,11 +232,11 @@ $('book').onclick=e=>{
 };
 
 // For the team's review: the same checks and the same printed card that the person saw.
-window.CardMaker={review(row){
-  const c=clean(row),mine=S.cards;S.cards=[c];
-  try{const wrong=[...fitErrors(c),...problems(c)],look=advice(c),pics=[];
-    if(!fitErrors(c).length){const e=drawFace(printable(c));pics.push(e.svg);if(mythic(c))pics.push(drawFace(printable(c),true,e.boundary).svg)}
-    return {wrong,look,pics}}finally{S.cards=mine}
+window.CardMaker={async review(row){
+  const c=clean(row),mine=S.cards,pics=[];let wrong,look;S.cards=[c];
+  try{wrong=[...fitErrors(c),...problems(c)];look=advice(c)}finally{S.cards=mine}
+  if(!fitErrors(c).length)for(const h of mythic(c)?[false,true]:[false])pics.push(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="891"><image width="600" height="891" href="${(await paint(printable(c),h)).toDataURL('image/webp',.95)}"/></svg>`);
+  return {wrong,look,pics};
 }};
 
 const start=d=>{let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}accept(d)||accept(old);show()};

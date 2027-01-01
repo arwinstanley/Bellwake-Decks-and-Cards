@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0b2a40"><link rel="icon" href="art/emblem.svg">
 <style>
 @font-face{font-family:"Eczar";font-weight:700;font-display:swap;src:url(fonts/Eczar_700Bold.woff2) format("woff2")}
+@font-face{font-family:"Belfry";font-display:swap;src:url(fonts/Bellwake-Belfry.ttf) format("truetype")}
 @font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(fonts/DMSans_400Regular.woff2) format("woff2")}
 @font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(fonts/DMSans_700Bold.woff2) format("woff2")}
 :root{color-scheme:light;--navy:#0b2a40;--deep:#071d2e;--page:#f8dfa8;--field:#fff4d8;--ink:#3b2119;--soft:#6d4a30;--edge:#c08f4c;--gold:#f9d785;--red:#a5271f;--teal:#125a68}
@@ -125,5 +126,5 @@ header nav a{display:grid;place-items:center;min-height:44px;padding:6px 16px;bo
 <button id="peek">See the card</button>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 <dialog id="box"><h2>Your card file</h2><p id="boxNote"></p><textarea id="raw" readonly aria-label="Card file"></textarea><div class="row"><button id="copy" class="main">Copy</button><button id="shut">Close</button></div></dialog>
-<script src="letters.js"></script><script src="book.js"></script><script src="press.js"></script><script src="cards.js"></script><script src="decks.js"></script><script src="inbox.js"></script><script src="builder.js"></script>
+<script src="letters.js"></script><script src="book.js"></script><script src="press.js"></script><script src="maker/ink.js"></script><script src="paint.js"></script><script src="cards.js"></script><script src="decks.js"></script><script src="inbox.js"></script><script src="builder.js"></script>
 </body></html>

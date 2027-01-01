@@ -4,7 +4,7 @@
 const SCHOOLS=['Ember','Tides','Lightning','Blood','Void','Briar','Balance'],SORTS=['Featured','Name','Mana','School'];
 const FEATURED=['Ember-chief','Tides-guard','Undertow','Blood-chief','Void-guard','Briar-chief','PrismaticShift','StaticCharge'];
 const INK={Ember:'#c4431f',Tides:'#0f6f80',Lightning:'#935f00',Blood:'#a81f36',Void:'#6a3da8',Briar:'#3f7a2c',Balance:'#8a5a2c'};
-const FOCUS={HighTide:.42,'Ember-chief':.42,'Balance-attack':.5};
+const FOCUS={HighTide:.42};
 const WORDS={Summon:'Gives this much Summon Health. It takes damage before HP and goes away at end of turn.',Burn:'The enemy takes this much damage after enemies attack.',
  Weaken:'The enemy’s attack loses this much power.',Balanced:'You played a Spell card, a Summon card and an Enchantment card this turn.'};
 // New shows the batch with the highest number.
@@ -138,15 +138,24 @@ function goTab(to){tab=to;refresh();const y=root.querySelector('.table').getBoun
 const box=(l,t,r,b)=>`style="--l:${l};--t:${t};--w:${r-l};--h:${b-t}"`;
 const icon=(name,color)=>`<i class="icon" style="--i:url(art/${name||'emblem'}.svg)${color?`;color:${color}`:''}"></i>`;
 const rule=(l,t,w,cls='')=>`<i class="at rule ${cls}" ${box(l,t,l+w,t+8)}></i>`;
+// A price that differs from the printed one covers it: the bare ground first, then the number. A Zenith's price is always drawn.
+const GROUNDS=CARDS.filter(c=>!c.zenith).length,at=(n,cells)=>n/(cells-1)*100+'%';
 function price(id){
-  const c=by[id],n=cost(id);if(n===c.fee)return '';
-  const big=n>4,cells=big?22:5;
-  return `<i class="price" style="top:${c.manaTop/8.91}%;background-image:url(art/numbers${big?'':'-low'}.webp);background-size:${cells*100}% 100%;background-position:${n/(cells-1)*100}% 0"></i>`;
+  const c=by[id],n=cost(id);if(n===c.fee&&!c.zenith)return '';
+  const rows=Math.ceil(GROUNDS/16),top=c.zenith?c.zenith[0]:c.manaTop;
+  return `<i class="price" style="top:${top/8.91}%;--n:${at(n,22)} 0${c.zenith?'':`;--g:${at(c.ground%16,16)} ${at(c.ground>>4,rows)};--gs:1600% ${rows*100}%`}"></i>`;
 }
-const face=(id,lazy)=>`<img src="faces/${id}.webp" alt="${html(by[id].name)}" draggable="false"${lazy?' loading="lazy"':''}>${price(id)}`;
+// A Zenith is its full painting with the text lowered. Pointing at it lifts the text (decks.css, .zen).
+function face(id,lazy){
+  const c=by[id],img=(f,alt='',cls='')=>`<img${cls} src="faces/${f}.webp" alt="${alt}" draggable="false"${lazy?' loading="lazy"':''}>`;
+  if(!c.zenith)return img(id,html(c.name))+price(id);
+  const [,drop,rest,up]=c.zenith;
+  return `<span class="zen" style="--drop:${drop/8.91}%;--rest:${-rest*100}%;--up:${-up*100}%"><span class="well">${img(id+'-art')}</span><span class="sill"><span class="sash">${img(id+'-panel',html(c.name))}${price(id)}</span></span>${img(c.school+'-ring')}</span>`;
+}
+const pictures=c=>c.zenith?[c.id+'-art',c.id+'-panel']:[c.id];
 function strip(id,w,h,cls){ // a wide piece of the card's painting
-  const tall=536*h/w,y=20+Math.max(0,(mythic(id)?345:380)-20-tall)*(FOCUS[id]??.5),room=891-tall;
-  return `<i class="strip ${cls}" style="background-image:url(faces/${id}.webp);background-size:${600/536*100}% auto;background-position:50% ${y/room*100}%"></i>`;
+  const own=by[id].zenith,focus=FOCUS[id]??.5,tall=544*h/w,y=30+Math.max(0,365-tall)*focus;
+  return `<i class="strip ${cls}" style="background-image:url(faces/${id}${own?'-strip':''}.webp);background-size:${own?'cover':600/544*100+'% auto'};background-position:50% ${own?50:y/(891-tall)*100}%"></i>`;
 }
 const slot=i=>`<button class="slot" data-slot="${i}"></button>`,schoolTab=s=>`<button data-school="${s}" aria-label="${s||'All schools'}">${icon(s,s&&INK[s])}<span>${s||'All<i> schools</i>'}</span></button>`;
 const option=(s,now)=>`<option${s===now?' selected':''}>${s}</option>`;
@@ -227,7 +236,7 @@ function drawGrid(found,pages){
     b.classList.toggle('dim',!!why&&!n);b.classList.toggle('can',!!editing&&!why);
     b.querySelector('.copies').textContent=n?'×'+n:'';b.querySelector('.copies').hidden=!n;
   });
-  if(!phone())for(const c of found.slice((page+1)*PER_PAGE,(page+2)*PER_PAGE))new Image().src=`faces/${c.id}.webp`;
+  if(!phone())for(const c of found.slice((page+1)*PER_PAGE,(page+2)*PER_PAGE))for(const f of pictures(c))new Image().src=`faces/${f}.webp`;
   $('empty').hidden=!!found.length;$('pageNo').textContent=`${page+1} / ${pages}`;$('prev').disabled=!page;$('next').disabled=page>=pages-1;
   const n=filterCount(q);$('filters').innerHTML=icon('filters')+`<span><i>Filters${n?'&nbsp; ':''}</i>${n||''}</span>`;$('filters').setAttribute('aria-label',n?`Filters, ${n} on`:'Filters');$('filters').classList.toggle('on',!!n);$('newOnly').classList.toggle('on',q.newest);$('newOnly').setAttribute('aria-pressed',String(q.newest));
   if($('cardSearch').value!==q.text)$('cardSearch').value=q.text;$('sort').value=q.sort;
@@ -299,7 +308,7 @@ function drawDetails(){
 // ---- doing ----
 const inspect=id=>{const from=document.activeElement;viewing=id;refresh();if(phone()){$('details').scrollTop=0;if(id){opener=from;$('details').querySelector('[data-shut]').focus({preventScroll:true})}else opener?.focus?.({preventScroll:true})}};
 let opener=null;
-const zoom=id=>{$('zoom').innerHTML=`<span class="face">${face(id)}</span>`;$('zoom').hidden=false;$('zoom').focus()};
+const zoom=id=>{$('zoom').innerHTML=`<span class="face">${face(id)}</span>`;$('zoom').hidden=false;$('zoom').focus();$('zoom').classList.remove('up');if(TOUCH)setTimeout(()=>$('zoom').classList.add('up'),350)}; // no pointer to lift the text with
 function chooseZenith(on){choosing=on;viewing='';q=fresh();if(on)q.rarity='Mythic';tab=on?'cards':'deck';firstPage()}
 function pick(id){if(!editing)inspect(id);else if(choosing)appoint(id);else add(id)}
 const dialogs=()=>[$('filterBox'),$('schoolBox'),$('askBox')],dialogOpen=()=>!$('shade').hidden;
