@@ -101,7 +101,7 @@ function draw(){
   const c=card(),bad=problems(c);let misfit='';
   try{const p=printable(c),e=drawFace(p);if(mythic(c))drawFace(p,true,e.boundary);preview(p,hand);$('face').className=''}
   catch(e){misfit=e.message;turn++;drawn=null;$('face').className='old'}
-  $('face').alt=`${c.name||'New card'}, ${c.mana} mana ${c.school} ${c.type}. ${c.face}`;
+  $('face').alt=`${c.name||'New card'}, ${c.mana} mana ${schoolName(c.school)} ${c.type}. ${c.face}`;
   if(misfit)bad.unshift(misfit);
   $('state').className=misfit?'bad':'';
   if(bad.length)list($('state'),misfit?'The writing does not fit':'Not finished yet',bad);
@@ -115,12 +115,12 @@ function draw(){
 const chips=(id,opts,now,pick)=>{const box=$(id),had=box.contains(document.activeElement)?document.activeElement.dataset.v:null;box.textContent='';for(const [v,t,col] of opts){const b=document.createElement('button');b.type='button';b.dataset.v=v;b.setAttribute('aria-pressed',String(v===now));if(col){const s=document.createElement('span');s.className='swatch';s.style.setProperty('--c',col);b.append(s)}b.append(t);b.onclick=()=>pick(v);box.append(b);if(v===had)b.focus()}};
 function side(){
   const c=card(),my=mythic(c);
-  chips('school',Object.entries(PALETTE).map(([s,p])=>[s,s,p[0]]),c.school,v=>set('school',v));
+  chips('school',Object.entries(PALETTE).map(([s,p])=>[s,schoolName(s),p[0]]),c.school,v=>set('school',v));
   chips('type',TYPES.map(t=>[t,t]),c.type,v=>set('type',v));
   chips('rank',[['Unranked','Normal'],['Mythic','Mythic']],my?'Mythic':'Unranked',v=>{hand=false;set('rarity',v)});
   $('idea').textContent='';const b=document.createElement('strong');b.textContent=IDEAS[c.school][0]+'. ';$('idea').append(b,IDEAS[c.school][1]);
   $('typeTip').textContent=TIPS[c.type]+(my?' A Mythic is used in two ways: equipped, with a passive and one use per fight, or played from hand.':'');
-  $('price').textContent=Number.isInteger(c.mana)?`${c.mana} mana for ${c.school==='Ember'?'an':'a'} ${c.school} mage, ${c.mana+1} for everyone else. Up to ${my?2:4} copies in a deck.`:'';
+  $('price').textContent=Number.isInteger(c.mana)?`${c.mana} mana for a ${schoolName(c.school)} mage, ${c.mana+1} for everyone else. Up to ${my?2:4} copies in a deck.`:'';
   $('doHead').textContent=my?'Its active':'What it does';
   for(const e of document.querySelectorAll('.my'))e.hidden=!my;
   const nav=$('mine');nav.textContent='';S.cards.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.name.trim()||'New card';b.setAttribute('aria-pressed',String(i===S.at));b.onclick=()=>go(i);nav.append(b)});
@@ -216,10 +216,10 @@ $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)read(f)}
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{if(e.dataTransfer.files[0]){e.preventDefault();read(e.dataTransfer.files[0])}});
 
 // ---- the cards we have ----
-$('where').innerHTML='<option value="">All schools</option>'+Object.keys(PALETTE).map(s=>`<option>${s}</option>`).join('');
+$('where').innerHTML='<option value="">All schools</option>'+Object.keys(PALETTE).map(s=>`<option value="${s}">${schoolName(s)}</option>`).join('');
 function shelf(){
   const q=key($('find').value),w=$('where').value,hits=BOOK.filter(c=>(!w||c.school===w)&&(!q||key([c.name,c.type,c.rarity,c.text,c.passive||''].join(' ')).includes(q)));
-  $('book').innerHTML=hits.map(c=>`<article><h3>${esc(c.name)}</h3><span>${c.mana} mana, ${c.school} ${c.type}${c.rarity==='Mythic'?', Mythic':''}${c.rework?', being reworked':''}</span><span>${esc(c.text)}</span>${c.passive?`<span><b>Passive.</b> ${esc(c.passive)}</span>`:''}<div class="row"><button data-start="${c.id}">Start a new card from this</button><button data-fix="${c.id}">Suggest a change to it</button></div></article>`).join('')||'<p>No card matches. Try another word.</p>';
+  $('book').innerHTML=hits.map(c=>`<article><h3>${esc(c.name)}</h3><span>${c.mana} mana, ${schoolName(c.school)} ${c.type}${c.rarity==='Mythic'?', Mythic':''}${c.rework?', being reworked':''}</span><span>${esc(c.text)}</span>${c.passive?`<span><b>Passive.</b> ${esc(c.passive)}</span>`:''}<div class="row"><button data-start="${c.id}">Start a new card from this</button><button data-fix="${c.id}">Suggest a change to it</button></div></article>`).join('')||'<p>No card matches. Try another word.</p>';
 }
 $('find').oninput=$('where').onchange=shelf;$('lib').ontoggle=()=>{if($('lib').open)shelf()};
 $('book').onclick=e=>{

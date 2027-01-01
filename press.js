@@ -1,5 +1,7 @@
 // Draws a card face. This follows cardpress.py from the card kit step by step, so both make the same face.
 const PALETTE={Ember:['#a5422c','#44182a'],Tides:['#087887','#082d44'],Lightning:['#946120','#403245'],Blood:['#952944','#36182f'],Void:['#694096','#201938'],Briar:['#457344','#0d3837'],Balance:['#876037','#382c41']};
+// What players read. The ids Ember and Briar stay, see City/Content/school_names.gd.
+const SHOWN={Ember:'Cinders',Briar:'Roots'},schoolName=s=>SHOWN[s]||s;
 const RANKS=['Unranked','Common','Uncommon','Rare','Epic','Mythic'],TYPES=['Spell','Summon','Enchantment'];
 const GOLD='#f9d785',CREAM='#fff3d9',LINE='#d5ad65';
 const need=(ok,msg)=>{if(!ok)throw new Error(msg)};
@@ -121,7 +123,7 @@ function drawFace(c,hand=false,boundary=0){
   });
   const goal=c.target+(eq&&!c.again?' · Once per fight':'');
   label(200,Math.min(529,my?527:pos+28),goal,fit(goal,348,my?19:20.5,13,'B'),{color:tint,f:'B',role:'target'});
-  const su=c.school.toUpperCase(),ru=c.rarity.toUpperCase(),x=su.length>6?68:94;
+  const su=schoolName(c.school).toUpperCase(),ru=c.rarity.toUpperCase(),x=su.length>6?68:94;
   put(line(76,542,324,542)+move(x,561,mark(),.69));
   label(x+20,568,su,fit(su,187-(x+20),17.8,13,'B',.85),{color:tint,f:'B',sp:.85,role:'school',anchor:'start'});
   label(218,568,ru,fit(ru,112,17.4,13,'B',1.04),{color:my?GOLD:CREAM,f:'B',sp:1.04,role:'rarity',anchor:'start'});

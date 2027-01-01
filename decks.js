@@ -19,7 +19,7 @@ const root=document.getElementById('decks');
 let me={cls:'Ember',second:'Tides'},books={},serial=0;
 try{const old=JSON.parse(localStorage.getItem('bellwake-player'));if(SCHOOLS.includes(old?.cls)&&SCHOOLS.includes(old?.second)&&old.cls!==old.second)me={cls:old.cls,second:old.second}}catch{}
 const book=()=>books[me.cls]??={decks:[{id:++serial,...starter()}],selected:0,drafts:[]};
-const starter=()=>({name:me.cls+' starter',chief:chiefOf(me.cls),list:[...STARTERS[me.cls]]});
+const starter=()=>({name:schoolName(me.cls)+' starter',chief:chiefOf(me.cls),list:[...STARTERS[me.cls]]});
 const cost=id=>Math.max(0,by[id].base-(by[id].school===me.cls?1:0));
 
 // ---- the rules (Combat/engine.gd) ----
@@ -27,7 +27,7 @@ const limit=id=>mythic(id)?2:4,owned=limit;
 const zenithSchools=()=>[...new Set([me.cls,me.second,'Balance'])];
 function zenithError(id){
   if(zenithSchools().includes(by[id].school))return '';
-  const n=zenithSchools();return `Your Zenith must be ${n.slice(0,-1).join(', ')} or ${n.at(-1)}.`;
+  const n=zenithSchools().map(schoolName);return `Your Zenith must be ${n.slice(0,-1).join(', ')} or ${n.at(-1)}.`;
 }
 const copyError=(id,n)=>n<=limit(id)?'':mythic(id)?`Use at most 2 copies of ${by[id].name}. Your Zenith counts.`:`Use at most 4 copies of ${by[id].name}.`;
 const pileMythics=list=>list.filter(mythic).length;
@@ -120,7 +120,7 @@ let q,page=0,choosing=false,viewing='';
 let tab='cards';const phone=()=>stage.classList.contains('tall');
 const fresh=()=>({school:'',type:'',rarity:'',ownership:'',mana:-1,newest:false,text:'',sort:'Featured',first:editing?me.cls:''});
 q=fresh();
-const words=c=>[c.name,c.school,c.type,c.rarity,c.target,c.active||'',c.passive||'',...(c.lines||[]),...(c.pl||[]),...(c.al||[])].join(' ').toLowerCase().replaceAll('’',"'");
+const words=c=>[c.name,schoolName(c.school),c.type,c.rarity,c.target,c.active||'',c.passive||'',...(c.lines||[]),...(c.pl||[]),...(c.al||[])].join(' ').toLowerCase().replaceAll('’',"'");
 const place=Object.fromEntries(CARDS.map((c,i)=>[c.id,i+FEATURED.length]));FEATURED.forEach((id,i)=>place[id]=i);
 function run(q){
   const t=q.text.trim().toLowerCase().replaceAll('’',"'"),seat=c=>q.first?CARDS.indexOf(c)+(c.school===q.first?0:CARDS.length):place[c.id];
@@ -157,7 +157,7 @@ function strip(id,w,h,cls){ // a wide piece of the card's painting
   const own=by[id].zenith,focus=FOCUS[id]??.5,tall=544*h/w,y=30+Math.max(0,365-tall)*focus;
   return `<i class="strip ${cls}" style="background-image:url(faces/${id}${own?'-strip':''}.webp);background-size:${own?'cover':600/544*100+'% auto'};background-position:50% ${own?50:y/(891-tall)*100}%"></i>`;
 }
-const slot=i=>`<button class="slot" data-slot="${i}"></button>`,schoolTab=s=>`<button data-school="${s}" aria-label="${s||'All schools'}">${icon(s,s&&INK[s])}<span>${s||'All<i> schools</i>'}</span></button>`;
+const slot=i=>`<button class="slot" data-slot="${i}"></button>`,schoolTab=s=>`<button data-school="${s}" aria-label="${schoolName(s)||'All schools'}">${icon(s,s&&INK[s])}<span>${schoolName(s)||'All<i> schools</i>'}</span></button>`;
 const option=(s,now)=>`<option${s===now?' selected':''}>${s}</option>`;
 
 root.innerHTML=`
@@ -214,7 +214,7 @@ function refresh(){
   $('details').hidden=!viewing;$('grid').hidden=!!viewing&&!phone();stage.classList.toggle('onDeck',tab==='deck');document.documentElement.classList.toggle('sheet-open',!!viewing&&phone()&&!root.hidden);
   $('bookTitle').textContent=viewing&&!phone()?'Card Details':choosing?'Zeniths':editing?'Deck Builder':'Collection';
   $('bookSub').hidden=!!viewing&&!phone()||choosing;
-  $('bookSub').innerHTML=editing?`<button data-school-pick title="Change school">${icon(me.cls,INK[me.cls])}<b style="color:${INK[me.cls]}">${me.cls} mage</b>${icon('edit',INK[me.cls])}</button>`:`<b>—&nbsp; ${found.length===CARDS.length?CARDS.length+' cards':found.length+' of '+CARDS.length}</b>`;
+  $('bookSub').innerHTML=editing?`<button data-school-pick title="Change school">${icon(me.cls,INK[me.cls])}<b style="color:${INK[me.cls]}">${schoolName(me.cls)} mage</b>${icon('edit',INK[me.cls])}</button>`:`<b>—&nbsp; ${found.length===CARDS.length?CARDS.length+' cards':found.length+' of '+CARDS.length}</b>`;
   if(viewing)drawDetails();if(!viewing||phone())drawGrid(found,pages);
   $('deckList').hidden=!!editing;$('editor').hidden=!editing;
   if(editing)drawEditor();else drawDecks();
@@ -290,14 +290,14 @@ function drawBar(){
 const keywords=id=>{const c=by[id],t=[...(c.lines||[]),...(c.pl||[]),...(c.al||[])].join(' ');
   return Object.keys(WORDS).filter(w=>new RegExp(w==='Summon'?'\\bSummon (\\d|that|the rest)':`\\b${w}(ed)?\\b`).test(t)).map(w=>`${w}: ${WORDS[w]}`)};
 function drawDetails(){
-  const id=viewing,c=by[id],my='active' in c,ink=INK[c.school],one=c.school==='Ember'?'Ember':c.school;
+  const id=viewing,c=by[id],my='active' in c,ink=INK[c.school],one=schoolName(c.school);
   const parts=my?[[`Zenith passive &nbsp;·&nbsp; ${html(c.passive)}`,html(c.pl.join(' '))],[`Active &nbsp;·&nbsp; ${html(c.active)}`,html(c.al.join(' '))+'<br>'+html(c.target)+'.'],
     ['Played from hand',`A second copy casts ${html(c.active)}. It grants no passive and leaves your Zenith’s activation available.`]]
     :[['Effect',html(c.lines.join(' '))],['Target',html(c.target)+'.'],['Good to know',html(c.note)]];
   const long=(parts[0][1]+parts[1][1]+(my?'':parts[2][1])).length>(my?190:340),n=editing?times(editing.deck.list,id)+(editing.deck.chief===id):0,words=keywords(id);
   $('details').innerHTML=`<button class="round shut phoneshut" data-shut aria-label="Close">${icon('close')}</button><button class="at bigcard" data-zoom="${id}" data-card="${id}" ${box(155,171,580,802)}><span class="face">${face(id)}</span></button>
    <b class="at set" ${box(155,826,580,874)}>Harbor Tales</b>${rule(188,847,70,'setrule')}${rule(478,847,70,'setrule')}<b class="at own" ${box(155,872,580,906)}>${owned(id)} owned${editing?` &nbsp;·&nbsp; ${n} in deck`:''}</b>
-   <b class="at kind" style="color:${ink};--l:742;--t:108;--w:495;--h:40">${icon(c.school)}<span>${c.school.toUpperCase()}&nbsp;&nbsp; / &nbsp;&nbsp;${my?'MYTHIC ':''}${c.type.toUpperCase()}</span></b>
+   <b class="at kind" style="color:${ink};--l:742;--t:108;--w:495;--h:40">${icon(c.school)}<span>${schoolName(c.school).toUpperCase()}&nbsp;&nbsp; / &nbsp;&nbsp;${my?'MYTHIC ':''}${c.type.toUpperCase()}</span></b>
    <h3 class="at" ${box(742,164,1232,238)}>${html(c.name)}</h3>${rule(742,252,478)}
    <div class="at parts${long?' long':''}" ${box(742,276,1222,761)}>${parts.map(p=>`<h4 style="color:${ink}">${p[0]}</h4><p>${p[1]}</p>`).join('')}${words.length?`<div class="tallwords">${words.map(w=>`<p>${w}</p>`).join('')}</div>`:''}</div>${rule(742,767,478)}
    <b class="at cost" style="color:${ink};--l:742;--t:780;--w:490;--h:32">You pay ${cost(id)} mana &nbsp;·&nbsp; ${one} mages ${c.fee}, others ${c.base}</b>
@@ -332,7 +332,7 @@ function drawFilters(){
 // Which mage the player is: their school sets the prices, and both decide the Zeniths they may use.
 let wish;
 function drawSchools(){
-  const chips=(f,list)=>`<div class="chips schools">${list.map(s=>`<button class="chip" data-w="${f}" data-v="${s}" aria-pressed="${wish[f]===s}">${icon(s)}<span>${s}</span></button>`).join('')}</div>`,same=wish.cls===me.cls&&wish.second===me.second;
+  const chips=(f,list)=>`<div class="chips schools">${list.map(s=>`<button class="chip" data-w="${f}" data-v="${s}" aria-pressed="${wish[f]===s}">${icon(s)}<span>${schoolName(s)}</span></button>`).join('')}</div>`,same=wish.cls===me.cls&&wish.second===me.second;
   openBox($('schoolBox'),`<header>${icon('',GOLD_)}<h3>Your School</h3><button class="round shut" data-close aria-label="Close">${icon('close')}</button></header><i class="rule"></i><b class="caps">YOUR SCHOOL</b>${chips('cls',SCHOOLS)}<small>Its cards cost you 1 mana less.</small><b class="caps">SECOND SCHOOL</b>${chips('second',SCHOOLS.filter(s=>s!==wish.cls))}<small>Your Zenith can come from either school, or from Balance. Each school keeps its own decks while the page is open.</small><footer><span></span><button class="red" id="becomeThis">${same?'Keep':'Play as'} ${wish.cls}</button></footer>`);
 }
 function askDelete(){
@@ -404,12 +404,12 @@ addEventListener('keydown',e=>{
 });
 
 // ---- class ----
-function drawPlayer(){$('playAs').innerHTML=`${icon(me.cls,tint(me.cls))}<b>${me.cls} mage</b><span>Second school: ${me.second}</span>`}
+function drawPlayer(){$('playAs').innerHTML=`${icon(me.cls,tint(me.cls))}<b>${schoolName(me.cls)} mage</b><span>Second school: ${schoolName(me.second)}</span>`}
 function become(cls,second){
   const m=editing?leaveEditor():'';if(second===cls)second=me.cls;me={cls,second};
   try{localStorage.setItem('bellwake-player',JSON.stringify(me))}catch{}
   const b=book();b.decks=b.decks.map(d=>mend(d)||d);for(const d of b.drafts)d.deck=mend(d.deck)||d.deck;
-  closeDialogs();chosen=null;choosing=false;viewing='';drawPlayer();resetView();notify(m||`You are now ${/^E/.test(cls)?'an':'a'} ${cls} mage`,!m);
+  closeDialogs();chosen=null;choosing=false;viewing='';drawPlayer();resetView();notify(m||`You are now a ${schoolName(cls)} mage`,!m);
 }
 
 // ---- size ----
