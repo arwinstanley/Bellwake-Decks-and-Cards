@@ -227,7 +227,7 @@ $('book').onclick=e=>{
   const old=byId[a||b],who=card().source,c=clean({...old,source:who,note:''});
   if(a){delete c.id;delete c.again;c.name='';c.version=1;c.note='Started from '+old.name+'.'}
   else{const at=S.cards.findIndex(o=>o.id===old.id);if(at>=0){go(at);$('stage').scrollIntoView();return}c.version=old.version+1}
-  if(c.rarity!=='Mythic')c.rarity='Unranked';
+  if(a&&c.rarity!=='Mythic')c.rarity='Unranked'; // a new card has no rank yet, a change keeps it
   add(c);$('stage').scrollIntoView();toast(a?'Now give it a new name and change it.':`Change what you like, and say why under “Anything still open?”`);
 };
 
