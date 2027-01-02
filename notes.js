@@ -1,6 +1,12 @@
 // The patch notes, newest first, written by the game's tools/website/notes.py. The page shows the date where the reader is.
 const NOTES=[
  {
+  "id": "2027-01-02-reworked-cards",
+  "time": "2027-01-02T00:49:23Z",
+  "title": "Bellwake Update: Four Reworked Cards",
+  "html": "<div>Three Mythics and Full Measure play differently now. All cards except Mythics share the same picture and text size.</div><div class=\"gap\"></div><hr><div class=\"gap\"></div><h2>Card Changes</h2><div class=\"gap\"></div><div><b>The Patient Stag</b> · Roots · Mythic  </div><ul><li>New passive: your first Enchantment card each turn also Summons 8 for its mage.</li><li>Active: Summon 10 → 16</li><li>New: the active makes your 3-turn Enchantments on mages last 2 more turns.</li><li>Removed: moving Enchantments, and the Summon for each attack this mage faced.</li></ul><div class=\"gap\"></div><div><b>Sleeping Orchard</b> · Roots · Mythic  </div><ul><li>New passive: attacks by Tangled enemies deal 3 less damage.</li><li>New: the active Tangles every enemy.</li><li>Damage per turn of sleep: 10 → 14</li><li>Summon per turn of sleep: 5 → 6</li><li>Longest sleep: 4 → 3 turns</li><li>Removed: Summon 9 for a turn without hitting an enemy.</li></ul><div class=\"gap\"></div><div><b>Look Within</b> · Balance · Mythic  </div><ul><li>New: look at the top 3 cards of your draw pile and take 1.</li><li>Summon for yourself: 6 → 5</li><li>Removed: the 6 damage.</li><li>The passive stays the same.</li></ul><div class=\"gap\"></div><div><b>Full Measure</b> · Balance · Uncommon  </div><ul><li>Mana for Balance mages: 2 → 1. Everyone else: 3 → 2</li><li>New: once per turn, after this mage plays cards of 2 different types, they gain 1 mana.</li><li>Removed: drawing a card, and the need to be Balanced.</li></ul><div class=\"gap\"></div><hr><div class=\"gap\"></div><h2>General</h2><div class=\"gap\"></div><ul><li>All cards except Mythics now have the same picture size, text box and lettering size.</li></ul><div class=\"gap\"></div><hr><div class=\"gap\"></div><h2>Card Website</h2><div class=\"gap\"></div><ul><li>The details of a Mythic now explain more clearly what it does when you play it from your hand.</li><li>The details of every card now use the same letter size.</li><li>Fixed an issue where a link to the patch notes opened below the top of the page.</li></ul>"
+ },
+ {
   "id": "2027-01-02-website-boxes",
   "time": "2027-01-02T00:24:23Z",
   "title": "Card Website: Keywords Explained & Painted Lettering",

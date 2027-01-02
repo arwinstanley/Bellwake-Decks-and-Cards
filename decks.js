@@ -298,17 +298,19 @@ const notes=id=>{const c=by[id],t=[...(c.lines||[]),...(c.pl||[]),...(c.al||[])]
 function drawDetails(){
   const id=viewing,c=by[id],my='active' in c,ink=INK[c.school],one=schoolName(c.school);
   const parts=my?[[`Zenith passive: ${html(c.passive)}`,html(c.pl.join(' '))],[`Active: ${html(c.active)}`,html(c.al.join(' '))+'<br>'+html(c.target)+'.'],
-    ['Played from hand',`A second copy casts ${html(c.active)}. It grants no passive and leaves your Zenith’s activation available.`]]
+    ['Played from hand',`Does only the active, ${html(c.active)}. The passive needs this card as your Zenith, and playing a copy does not use up your Zenith.`]]
     :[['Effect',html(c.lines.join(' '))],['Target',html(c.target)+'.'],['Good to know',html(c.note)]];
-  const long=(parts[0][1]+parts[1][1]+(my?'':parts[2][1])).length>(my?180:340),n=editing?times(editing.deck.list,id)+(editing.deck.chief===id):0;
+  const n=editing?times(editing.deck.list,id)+(editing.deck.chief===id):0;
   $('details').innerHTML=`<button class="framed sign phoneshut" data-shut aria-label="Close">${icon('cross')}</button><button class="at bigcard" data-zoom="${id}" data-card="${id}" ${box(144,140,576,781.5)}><span class="face">${face(id)}</span></button>
    <span class="at set" ${box(92,806,628,846)}>Harbor Tales</span><span class="at own" ${box(92,846,628,880)}>${owned(id)} owned${editing?`, ${n} in this deck`:''}</span>
    <b class="at kind" ${box(722,80,1256,118,';color:'+ink)}>${icon(c.school)}School of ${one}, ${my?'Mythic ':''}${c.type}</b>
    <h3 class="at" ${box(722,124,1256,190)}>${html(c.name)}</h3><i class="at line-h" ${box(722,204,1256,205.5)}></i>
-   <div class="at parts${long?' long':''}" ${box(722,226,1256,736)}>${parts.map(p=>`<h4 style="color:${ink}">${p[0]}</h4><p>${p[1]}</p>`).join('')}<div class="tallwords">${notes(id)}</div></div><i class="at line-h" ${box(722,744,1256,745.5)}></i>
+   <div class="at parts" ${box(722,226,1256,736)}>${parts.map(p=>`<h4 style="color:${ink}">${p[0]}</h4><p>${p[1]}</p>`).join('')}<div class="tallwords">${notes(id)}</div></div><i class="at line-h" ${box(722,744,1256,745.5)}></i>
    <b class="at cost" ${box(722,758,1256,794,';color:'+ink)}>You pay ${cost(id)} mana. ${one} mages pay ${c.fee}, others ${c.base}.</b>
    <span class="at limit" ${box(722,794,1256,828)}>${limit(id)} copies max${my?', Zenith included':''}.</span>
    ${editing?`<div class="at pair" ${box(722,862,1256,924)}><button class="red" id="addThis"${addError(id)?' disabled':''}>Add to deck</button>${my?`<button class="red" id="makeZenith"${addError(id,true)?' disabled':''}>Make Zenith</button>`:''}</div>`:''}`;
+  // Only what would run off the page is set in a smaller hand.
+  const page=$('details').querySelector('.parts');page.classList.toggle('long',page.scrollHeight>page.clientHeight+2);
 }
 
 // ---- the turning page (page_turn.gd) ----

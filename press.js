@@ -86,6 +86,12 @@ function drawFace(c,hand=false,boundary=0){
         const z=step/2,lead=z*1.16,a=wrap(c.face,z,346,'I',5),b=wrap(c.passiveFace,z,346,'I',5);
         if(a&&b&&50+lead*(a.length+b.length)+7<=506-base)return [z,lead,[['Passive  ·  '+c.passiveName,b],['Active  ·  '+c.active,a]]];
       }
+    }else if(!my){
+      // Every card has the same box: one size of lettering, up to five lines. Only longer writing gets smaller.
+      for(const z of [21.5,20,18.5,17,16]){
+        const rows=wrap(c.face,z,348,z>20?'B':'I',6),lead=Math.min(z*1.24,118/(rows||[]).length);
+        if(rows&&lead>=z*1.09)return [z,lead,[['',rows]]];
+      }
     }else for(let step=64;step>32;step--){
       const z=step/2,lead=z*1.24;
       if(z>26&&c.type!=='Spell')continue;
@@ -94,7 +100,7 @@ function drawFace(c,hand=false,boundary=0){
     }
     return null;
   };
-  for(off of boundary?[y-boundary]:c.offs||[0,16,32,48,64,80,96]){p=plan(off);if(p&&(p[0]>=(eq?17.5:18)||off>=64))break}
+  for(off of boundary?[y-boundary]:c.offs||[0,16,32,48,64,80,96]){p=plan(off);if(p&&(!my||p[0]>=(eq?17.5:18)||off>=64))break}
   need(p,my?'There is too much writing for the card. Shorten the card wording of the active or the passive.':'There is too much writing for the card. Shorten the card wording. The full rule can stay long.');
   y-=off;const [z,lead,groups]=p;
   put('<rect width="400" height="594" fill="url(#panel)"/>');
@@ -117,14 +123,14 @@ function drawFace(c,hand=false,boundary=0){
   label(47,pin+17,cost,fit(cost,54,56,31,'F'),{color:GOLD,f:'F',role:'mana',maxw:55});
   if(!my)put(move(0,pin,SPIRES.pin));
   const block=groups.reduce((n,[t,l])=>n+lead*l.length+(t?25:0),0)+(eq?7:0);
-  let pos=typ+air+(510-typ-air-block)*.5+1;
+  let pos=typ+air+((my?510:509)-typ-air-block)*.5+1;
   groups.forEach(([t,l],k)=>{
     if(k)pos+=7;
     if(t){label(200,pos+20,t,fit(t,348,21.5,14.2,'B'),{color:tint,f:'B',role:'ability'});pos+=25}
-    for(const s of l){pos+=lead;label(200,pos-3,s,z,{f:z>=21&&!eq?'B':'I',hl:true,role:'rules'})}
+    for(const s of l){pos+=lead;label(200,pos-3,s,z,{f:(my?z>=21&&!eq:z>20)?'B':'I',hl:true,role:'rules'})}
   });
   const goal=c.target+(eq&&!c.again?' · Once per fight':'');
-  label(200,Math.min(529,my?527:pos+28),goal,fit(goal,348,my?19:20.5,13,'B'),{color:tint,f:'B',role:'target'});
+  label(200,my?527:530,goal,fit(goal,348,my?19:20.5,13,'B'),{color:tint,f:'B',role:'target'});
   const su=schoolName(c.school).toUpperCase(),ru=c.rarity.toUpperCase(),x=su.length>6?68:94;
   put(line(76,542,324,542)+move(x,561,mark(),.69));
   label(x+20,568,su,fit(su,187-(x+20),17.8,13,'B',.85),{color:tint,f:'B',sp:.85,role:'school',anchor:'start'});

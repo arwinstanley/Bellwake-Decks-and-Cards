@@ -40,7 +40,9 @@ label,.lab{display:grid;gap:5px;font-weight:700;font-size:20px}
 label small,.lab small,.tip{font-weight:500;font-size:17px;line-height:1.3;color:var(--soft)}
 input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:2px solid var(--edge);border-radius:5px;background:var(--field);font-weight:500}
 textarea{resize:vertical;min-height:76px;line-height:1.45}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.two>*{align-content:start}@media(min-width:900px){.two.types{grid-template-columns:3fr 2fr}}
+/* a link to this page starts at its top, with the bar in view */
+#notes{scroll-margin-top:100vh}
 .pick{display:flex;flex-wrap:wrap;gap:12px;align-items:start}.lab{align-content:start}
 .swatch{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px;background:var(--c)}
 .school{background:#fff6df66;border-radius:5px;padding:12px 14px}
@@ -93,7 +95,7 @@ header nav a{display:flex;justify-content:center;align-items:center;min-height:4
  <div class="two"><label for="name">Name<input id="name" autocomplete="off" maxlength="40"></label>
  <label for="mana">Mana <input id="mana" type="number" min="0" max="99" inputmode="numeric"></label></div>
  <p class="tip" id="price"></p>
- <div class="two"><div class="lab"><span id="typeLab">Type</span><div class="pick" id="type" role="group" aria-labelledby="typeLab"></div></div>
+ <div class="two types"><div class="lab"><span id="typeLab">Type</span><div class="pick" id="type" role="group" aria-labelledby="typeLab"></div></div>
  <div class="lab"><span id="myLab">Rank</span><div class="pick" id="rank" role="group" aria-labelledby="myLab"></div></div></div>
  <p class="tip" id="typeTip"></p>
 </section>
