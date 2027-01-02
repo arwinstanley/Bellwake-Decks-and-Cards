@@ -2,7 +2,7 @@
 const PALETTE={Ember:['#a5422c','#44182a'],Tides:['#087887','#082d44'],Lightning:['#946120','#403245'],Blood:['#952944','#36182f'],Void:['#694096','#201938'],Briar:['#457344','#0d3837'],Balance:['#876037','#382c41']};
 // What players read. The ids Ember and Briar stay, see City/Content/school_names.gd.
 const SHOWN={Ember:'Cinders',Briar:'Roots'},schoolName=s=>SHOWN[s]||s;
-const RANKS=['Unranked','Common','Uncommon','Rare','Epic','Mythic'],TYPES=['Spell','Summon','Enchantment'];
+const RANKS=['Unranked','Starter','Common','Uncommon','Rare','Epic','Mythic'],TYPES=['Spell','Summon','Enchantment'];
 const GOLD='#f9d785',CREAM='#fff3d9',LINE='#d5ad65';
 const need=(ok,msg)=>{if(!ok)throw new Error(msg)};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -60,7 +60,7 @@ function wrap(s,sz,maxw,font,limit){
 const keyed=s=>s.replace(/\bSummon(?= \d| that\b| the rest\b)|\bBurn\b|\bWeaken(ed)?\b|\bFlow(?= \d)|\bTangled?\b|\bEbb(?= \d)|\bHemorrhage\b|\bLightning Rod\b|\bBalanced\b/g,'\u2060$&');
 function drawFace(c,hand=false,boundary=0){
   c={...c,face:keyed(c.face),passiveFace:keyed(c.passiveFace||'')};
-  const my=c.rarity==='Mythic',eq=my&&!hand,rank=SPIRES.style[c.rarity==='Unranked'?'Common':c.rarity],sch=SPIRES.schools[c.school],tint=sch.tag;
+  const my=c.rarity==='Mythic',eq=my&&!hand,rank=SPIRES.style[['Unranked','Starter'].includes(c.rarity)?'Common':c.rarity],sch=SPIRES.schools[c.school],tint=sch.tag;
   const glyphs={},out=[],put=s=>out.push(s),mark=()=>sch.path.replaceAll('__TONE__',tint);
   const label=(x,y,s,z,{color=CREAM,f='I',sp=0,hl=false,role='label',maxw=355,anchor='middle'}={})=>{
     s=normal(s);const width=measure(s,z,f,sp,hl),left=x-{start:0,middle:.5,end:1}[anchor]*width;

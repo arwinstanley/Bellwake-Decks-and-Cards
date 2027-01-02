@@ -172,3 +172,6 @@ ink-t::selection{-webkit-text-fill-color:currentColor}
 @media(forced-colors:active),print{ink-t{background:none;-webkit-text-fill-color:currentColor;filter:none}}
 /* the same ground under every framed button; the cloth of the book has its own colour */
 #decks :is(.teal,.chip),:is(.dark,#mine button,.tools button,#roles button){background:#03203c;border-radius:9px}#decks :is(.red,.chip[aria-pressed=true]),.main,:is(#mine,#roles) button[aria-pressed=true]{background:#8f1610;border-radius:9px}
+/* A narrower window has no room for the second school beside the three pages. */
+@media(min-width:1240px) and (max-width:1380px){#playAs span{display:none}}
+#filters{gap:4px}#filters .icon{flex:none;width:16px;height:16px}

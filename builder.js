@@ -82,7 +82,7 @@ const frames={},frame=n=>frames[n]??=CardPaint.pic(n+'.webp').catch(e=>{delete f
 async function paint(c,inHand){
   const {font,grain}=await tools(),my=mythic(c),{W,H}=CardPaint,ink=(d,w,h,o)=>new ImageData(BookclothInk.apply(d.data,w,h,grain,o),w,h);
   const first=await CardPaint.type(c,font,false),{top,words}=my&&inHand?await CardPaint.type(c,font,true,first.top):first;
-  const under=await frame('maker/'+c.school+(my?'':c.rarity==='Uncommon'?'-Uncommon':'-Common')),text=ink(words,W,H,{role:'card',manaTop:top}),[card,x]=CardPaint.sheet();
+  const under=await frame('maker/'+c.school+(my?'':['Starter','Uncommon'].includes(c.rarity)?'-'+c.rarity:'-Common')),text=ink(words,W,H,{role:'card',manaTop:top}),[card,x]=CardPaint.sheet();
   x.save();x.beginPath();x.roundRect(12,12,576,my?860:500,18);x.clip();x.drawImage(await CardPaint.blank(c,top),0,0);x.restore();
   x.drawImage(my?CardPaint.panel(under,top,text,c):CardPaint.face(under,text),0,0);if(my)x.drawImage(await frame(`faces/${c.school}-ring`),0,0);
   const [cell,y]=CardPaint.sheet(80,90);y.putImageData(ink(CardPaint.prices([c.mana]),80,90,{role:'mana'}),0,0);x.drawImage(cell,30,top);
