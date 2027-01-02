@@ -1,6 +1,12 @@
 // The patch notes, newest first, written by the game's tools/website/notes.py. The page shows the date where the reader is.
 const NOTES=[
  {
+  "id": "2027-01-02-website-boxes",
+  "time": "2027-01-02T00:23:41Z",
+  "title": "Card Website: Keywords Explained & Painted Lettering",
+  "html": "<div>Every card on the website now explains its own keywords. The lettering on all pages is painted with a brush.</div><div class=\"gap\"></div><hr><div class=\"gap\"></div><h2>Card Website</h2><div class=\"gap\"></div><ul><li>New: hold Alt over a card in the collection. Boxes on its right explain the type of card and each keyword on it.</li><li>New: on a phone, the same boxes stand below the card&#x27;s text when you open it.</li><li>New: the boxes also say what a debuff does together with another one.</li><li>All lettering is now painted with brush strokes.</li></ul>"
+ },
+ {
   "id": "2027-01-01-new-cards",
   "time": "2027-01-01T22:39:37Z",
   "title": "Bellwake Update: New Cards & Debuff Combinations",

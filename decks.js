@@ -5,8 +5,6 @@ const SCHOOLS=['Ember','Tides','Lightning','Blood','Void','Briar','Balance'],SOR
 const FEATURED=['Ember-chief','Tides-guard','Undertow','Blood-chief','Void-guard','Briar-chief','PrismaticShift','StaticCharge'];
 const INK={Ember:'#8f3216',Tides:'#0b4e5e',Lightning:'#694406',Blood:'#82152b',Void:'#542c7d',Briar:'#29501d',Balance:'#684222'};
 const FOCUS={HighTide:.42};
-const WORDS={Summon:'Gives this much Summon Health. It takes damage before HP and goes away at end of turn.',Burn:'The enemy takes this much damage after enemies attack.',
- Weaken:'The enemy’s attack loses this much power.',Balanced:'You played a Spell card, a Summon card and an Enchantment card this turn.'};
 // New shows the batch with the highest number.
 const NEWEST=Math.max(...CARDS.map(c=>c.batch)),DECK_MIN=12,MYTHICS=3,PER_PAGE=8;
 const by=Object.fromEntries(CARDS.map(c=>[c.id,c])),mythic=id=>by[id].rarity==='Mythic',chiefOf=s=>s+'-chief';
@@ -293,19 +291,21 @@ function drawBar(){
   for(const b of root.querySelectorAll('[data-tab]'))b.toggleAttribute('aria-current',b.dataset.tab===tab);
   $('deckTab').innerHTML=editing?`Deck <b class="${editing.deck.list.length>=DECK_MIN?'ready':''}">${editing.deck.list.length}${editing.deck.list.length<DECK_MIN?' / '+DECK_MIN:''}</b>`:'My decks';
 }
-const keywords=id=>{const c=by[id],t=[...(c.lines||[]),...(c.pl||[]),...(c.al||[])].join(' ');
-  return Object.keys(WORDS).filter(w=>new RegExp(w==='Summon'?'\\bSummon (\\d|that|the rest)':`\\b${w}(ed)?\\b`).test(t)).map(w=>`${w}: ${WORDS[w]}`)};
+// Small boxes beside a large card, as in the game (Parts/card_notes.gd): its type, and each keyword on it.
+const notes=id=>{const c=by[id],t=[...(c.lines||[]),...(c.pl||[]),...(c.al||[])].join(' '),w=Object.keys(KEYWORDS).filter(w=>new RegExp(w==='Summon'?'\\bSummon (\\d|that|the rest)':`\\b${w}(e?d)?\\b`).test(t));
+  return [[c.type+' card',TYPE_WORDS[c.type]],...(mythic(id)?[['Mythic',TYPE_WORDS.Mythic]]:[]),...w.map(w=>[w,KEYWORDS[w]])].map(([n,s])=>{const [first,...more]=s.split(/ (?=With )/);
+    return `<div class="note"><b>${n}</b><p>${html(first)}</p>${more.map(m=>`<small>${html(m)}</small>`).join('')}</div>`}).join('')};
 function drawDetails(){
   const id=viewing,c=by[id],my='active' in c,ink=INK[c.school],one=schoolName(c.school);
   const parts=my?[[`Zenith passive: ${html(c.passive)}`,html(c.pl.join(' '))],[`Active: ${html(c.active)}`,html(c.al.join(' '))+'<br>'+html(c.target)+'.'],
     ['Played from hand',`A second copy casts ${html(c.active)}. It grants no passive and leaves your Zenith’s activation available.`]]
     :[['Effect',html(c.lines.join(' '))],['Target',html(c.target)+'.'],['Good to know',html(c.note)]];
-  const long=(parts[0][1]+parts[1][1]+(my?'':parts[2][1])).length>(my?180:340),n=editing?times(editing.deck.list,id)+(editing.deck.chief===id):0,words=keywords(id);
+  const long=(parts[0][1]+parts[1][1]+(my?'':parts[2][1])).length>(my?180:340),n=editing?times(editing.deck.list,id)+(editing.deck.chief===id):0;
   $('details').innerHTML=`<button class="framed sign phoneshut" data-shut aria-label="Close">${icon('cross')}</button><button class="at bigcard" data-zoom="${id}" data-card="${id}" ${box(144,140,576,781.5)}><span class="face">${face(id)}</span></button>
    <span class="at set" ${box(92,806,628,846)}>Harbor Tales</span><span class="at own" ${box(92,846,628,880)}>${owned(id)} owned${editing?`, ${n} in this deck`:''}</span>
    <b class="at kind" ${box(722,80,1256,118,';color:'+ink)}>${icon(c.school)}School of ${one}, ${my?'Mythic ':''}${c.type}</b>
    <h3 class="at" ${box(722,124,1256,190)}>${html(c.name)}</h3><i class="at line-h" ${box(722,204,1256,205.5)}></i>
-   <div class="at parts${long?' long':''}" ${box(722,226,1256,736)}>${parts.map(p=>`<h4 style="color:${ink}">${p[0]}</h4><p>${p[1]}</p>`).join('')}${words.length?`<div class="tallwords">${words.map(w=>`<p>${w}</p>`).join('')}</div>`:''}</div><i class="at line-h" ${box(722,744,1256,745.5)}></i>
+   <div class="at parts${long?' long':''}" ${box(722,226,1256,736)}>${parts.map(p=>`<h4 style="color:${ink}">${p[0]}</h4><p>${p[1]}</p>`).join('')}<div class="tallwords">${notes(id)}</div></div><i class="at line-h" ${box(722,744,1256,745.5)}></i>
    <b class="at cost" ${box(722,758,1256,794,';color:'+ink)}>You pay ${cost(id)} mana. ${one} mages pay ${c.fee}, others ${c.base}.</b>
    <span class="at limit" ${box(722,794,1256,828)}>${limit(id)} copies max${my?', Zenith included':''}.</span>
    ${editing?`<div class="at pair" ${box(722,862,1256,924)}><button class="red" id="addThis"${addError(id)?' disabled':''}>Add to deck</button>${my?`<button class="red" id="makeZenith"${addError(id,true)?' disabled':''}>Make Zenith</button>`:''}</div>`:''}`;
@@ -443,10 +443,10 @@ root.addEventListener('contextmenu',e=>{if(e.target.closest('input,select'))retu
 let mouse=null,alt=false;
 function peek(){
   const c=alt&&mouse&&!root.hidden&&!dialogOpen()&&$('zoom').hidden?document.elementFromPoint(...mouse)?.closest('#decks [data-card]'):null,id=c?.dataset.card||'';
-  const p=$('bigCard'),w=$('words');p.hidden=!id;const list=id?keywords(id):[];w.hidden=!list.length;if(!id)return;
-  if(p.dataset.id!==id+cost(id)){p.dataset.id=id+cost(id);p.innerHTML=face(id)}
-  const r=stage.getBoundingClientRect(),right=(mouse[0]-r.left)/r.width<.5,x=right?1010:242;
-  p.style.left=x+'px';w.style.left=(right?x+676:10)+'px';w.innerHTML=list.map(t=>`<p>${t}</p>`).join('');
+  const p=$('bigCard'),w=$('words');p.hidden=w.hidden=!id;if(!id)return;
+  if(p.dataset.id!==id+cost(id)){p.dataset.id=id+cost(id);p.innerHTML=face(id);w.innerHTML=notes(id)}
+  const r=stage.getBoundingClientRect(),right=(mouse[0]-r.left)/r.width<.5,x=right?986:8;
+  p.style.left=x+'px';w.style.left=x+674+'px';
 }
 addEventListener('mousemove',e=>{mouse=[e.clientX,e.clientY];if(alt!==e.altKey||alt){alt=e.altKey;peek()}});
 addEventListener('blur',()=>{alt=false;peek()});

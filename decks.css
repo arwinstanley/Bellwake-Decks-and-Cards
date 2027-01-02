@@ -7,7 +7,7 @@
 .icon{display:inline-block;flex:none;width:24px;height:24px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .sign-pic{display:inline-block;flex:none;width:26px;height:26px;background:var(--i) center/contain no-repeat}
 /* painted frames: their soft shadow falls outside the box */
-.framed,#decks :is(.red,.teal,.chip),.panel,.badge,.wordbox{border:0 solid;border-image:url(art/frame_dark.webp) 34 fill/11.33px/6px;color:var(--cream)}
+.framed,#decks :is(.red,.teal,.chip),.panel,.badge{border:0 solid;border-image:url(art/frame_dark.webp) 34 fill/11.33px/6px;color:var(--cream)}
 #decks .red{border-image:url(art/frame_button.webp) 64 fill/21.33px/8px;font:400 31px/1 var(--title);color:var(--bright);text-shadow:var(--low);white-space:nowrap}
 #decks .panel{border-image:url(art/frame_panel.webp) 137 fill/47.8px/8.4px round}
 #decks :is(.teal,.chip){border-image:url(art/frame_blue.webp) 64 fill/21.33px/8px;padding:6px 10px;font-family:var(--title);font-weight:400;text-shadow:var(--low);white-space:nowrap}
@@ -105,7 +105,8 @@ aside h2{display:flex;align-items:center;font-size:42px;color:var(--gold);text-s
 #decks .cost{display:flex;align-items:center;font-size:23px;font-weight:700;font-feature-settings:"lnum"}.limit{display:flex;align-items:center;font-size:22px;color:var(--inksoft)}.pair{display:flex;gap:16px}#decks .pair button{flex:1;font-size:26px}
 /* above everything */
 .peek,.wordbox{position:absolute;z-index:8;pointer-events:none}.peek{top:40px;width:668px;height:1000px;filter:drop-shadow(0 8px 20px #000a)}
-.wordbox{top:330px;width:222px;padding:12px 14px;font-size:22px;line-height:1.3}.wordbox p+p{margin-top:28px!important}
+.wordbox{top:48px;width:250px;display:grid;gap:8px}
+.note{border:0 solid;border-image:url(art/frame_blue.webp) 64 fill/21.33px/8px;padding:10px 14px 12px;color:var(--cream)}#decks .note b{display:block;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid #7d6340cc;font:400 26px/1.25 var(--title);color:var(--bright)}#decks .note p{font-size:22px;line-height:1.25}.note small{display:block;margin-top:3px;font-size:20px;line-height:1.25;color:var(--soft)}
 .shade{position:absolute;inset:-50vh -50vw;z-index:9;display:grid;place-items:center;background:#08050d9e}
 .panel{position:relative;width:866px;min-height:640px;padding:36px 56px 30px;display:flex;flex-direction:column}.panel.small{width:766px;min-height:340px;padding-top:34px}
 .panel header{all:unset;display:flex;align-items:center;justify-content:space-between;min-height:64px}.panel h3{font-size:42px;color:var(--gold);text-shadow:var(--low)}.panel.small h3{font-size:36px}.panel header .sign{width:48px;height:48px;margin-right:-14px}.panel header .icon{width:22px;height:22px}
@@ -148,7 +149,7 @@ aside h2{display:flex;align-items:center;font-size:42px;color:var(--gold);text-s
 .tall .details:not([hidden]){position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;gap:8px;overflow:auto;overscroll-behavior:contain;padding:16px 18px calc(24px + env(safe-area-inset-bottom));background:#cbb07d url(art/paper.webp) 50% 0/800px}
 #decks .tall .phoneshut{display:grid;position:sticky;top:0;z-index:2;align-self:end;width:46px;height:46px;margin-bottom:-54px}.phoneshut .icon{width:20px;height:20px}
 #decks .tall .details>*{flex:none}#decks .tall .bigcard{align-self:center;border-radius:5%/3.4%}#decks .tall .bigcard .face{width:min(66vw,320px,calc(56vh*.673))}.tall .details h3{font-size:34px;white-space:normal;line-height:1.1}#decks .tall .kind{font-size:19px}.tall .kind .icon{width:26px;height:26px}.tall .set{display:none}.tall .own{font-size:18px}.tall .parts p{font-size:20px}.tall .parts h4{font-size:23px}#decks .tall .cost{font-size:19px}.tall .limit{font-size:18px}
-.tall .pair{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));margin:0 -18px calc(-24px - env(safe-area-inset-bottom));padding:12px 18px calc(16px + env(safe-area-inset-bottom));background:#cbb07d url(art/paper.webp) 50% 0/800px;box-shadow:0 -5px 8px -4px #2a191166}#decks .tall .pair button{height:56px;font-size:22px}.tall .tallwords{display:grid;gap:8px;margin-top:18px;padding:14px;border:0 solid;border-image:url(art/frame_dark.webp) 34 fill/11.33px/6px;color:var(--cream)}.tall .tallwords p{font-size:18px}
+.tall .pair{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));margin:0 -18px calc(-24px - env(safe-area-inset-bottom));padding:12px 18px calc(16px + env(safe-area-inset-bottom));background:#cbb07d url(art/paper.webp) 50% 0/800px;box-shadow:0 -5px 8px -4px #2a191166}#decks .tall .pair button{height:56px;font-size:22px}.tall .tallwords{display:grid;gap:8px;margin-top:22px}#decks .tall .note b{font-size:22px}#decks .tall .note p{font-size:18px}.tall .note small{font-size:17px}
 /* the way out of a card: a dark button, as the page itself is light (#decks button takes the frame off) */
 #decks .tall .phoneshut{border:0 solid;border-image:url(art/frame_dark.webp) 34 fill/11.33px/6px;color:#f8cf84}
 .sheet-open{overflow:hidden}
@@ -161,3 +162,11 @@ aside h2{display:flex;align-items:center;font-size:42px;color:var(--gold);text-s
 .phone .phonebar{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr;padding-bottom:env(safe-area-inset-bottom);border-top:2px solid #7d633e;background:#120b09;color:var(--cream)}
 #decks .phonebar button{display:flex;align-items:center;justify-content:center;gap:10px;height:60px;font:400 22px/1 var(--title);opacity:.75}#decks .phonebar button[aria-current]{opacity:1;color:var(--gold);box-shadow:inset 0 3px var(--gold)}#decks .phonebar b{font-weight:400}.phonebar .ready{color:var(--sea)}
 @media(max-height:480px){.tall .top{position:static}}
+
+/* the ink brush in all lettering (brush.js): strokes and a darker foot over the letters' own colour. In the small boxes half as strong */
+ink-t{--half:linear-gradient(#0000,#0000);padding:.14em .08em;margin:-.14em -.08em;-webkit-text-fill-color:#0000;text-shadow:none;
+ background:var(--half),url(art/brush.webp) 0 0/480px,linear-gradient(#70462200 35%,#70462240),linear-gradient(currentColor,currentColor);-webkit-background-clip:text;background-clip:text}
+.note ink-t{--half:linear-gradient(color-mix(in srgb,currentColor 50%,#0000),color-mix(in srgb,currentColor 50%,#0000))}
+ink-t.low{filter:drop-shadow(0 2px 1.5px #07090dbf)}
+ink-t::selection{-webkit-text-fill-color:currentColor}
+@media(forced-colors:active),print{ink-t{background:none;-webkit-text-fill-color:currentColor;filter:none}}

@@ -121,3 +121,16 @@ const CARDS=[
 {"id":"PerfectAlchemy","name":"Perfect Alchemy","school":"Balance","type":"Spell","rarity":"Uncommon","batch":4,"fee":1,"base":2,"tag":"#ffdcab","copies":0,"lines":["Choose a school. Put its debuff on this enemy. This card counts as that school."],"target":"One enemy","note":"Burn 10, Ebb 4, Tangle, Lightning Rod, Hemorrhage 12 or Weaken 6. The price stays that of a Balance card.","manaTop":505,"ground":97}
 ];
 const STARTERS={"Ember":["Ember-attack","Ember-attack","Ember-attack","Ember-attack","Ember-guard","Ember-guard","Ember-guard","Ember-guard","Ignite","Ignite","ScorchedEarth","ScorchedEarth"],"Tides":["Tides-attack","Tides-attack","Tides-attack","Tides-attack","Tides-guard","Tides-guard","Tides-guard","Tides-guard","Undertow","Undertow","HighTide","HighTide"],"Lightning":["Lightning-attack","Lightning-attack","Lightning-attack","Lightning-attack","Lightning-guard","Lightning-guard","Lightning-guard","Lightning-guard","StaticCharge","StaticCharge","Conductivity","Conductivity"],"Blood":["Blood-attack","Blood-attack","Blood-attack","Blood-attack","Blood-guard","Blood-guard","Blood-guard","Blood-guard","BloodPrice","BloodPrice","SanguinePact","SanguinePact"],"Void":["Void-attack","Void-attack","Void-attack","Void-attack","Void-guard","Void-guard","Void-guard","Void-guard","HollowTouch","HollowTouch","Wither","Wither"],"Briar":["Briar-attack","Briar-attack","Briar-attack","Briar-attack","Briar-guard","Briar-guard","Briar-guard","Briar-guard","BrambleArmor","BrambleArmor","Overgrowth","Overgrowth"],"Balance":["Balance-attack","Balance-attack","Balance-attack","Balance-attack","Balance-guard","Balance-guard","Balance-guard","Balance-guard","GrandAlignment","GrandAlignment","PrismaticShift","PrismaticShift"]};
+// What the keywords and the types of card mean.
+const KEYWORDS={
+ "Summon": "Gives this much Summon Health. It takes damage before HP and goes away at end of turn.",
+ "Burn": "The enemy takes this much damage after enemies attack. With Ebb, Tangle or Lightning Rod, all of it hits at once.",
+ "Weaken": "The enemy’s attack loses this much power. Wipes Burn, Ebb, Tangle and Lightning Rod, and they wipe it.",
+ "Flow": "Each attack on this mage deals this much less damage this turn.",
+ "Tangle": "Some cards do more to a Tangled enemy. Lasts until the end of next turn. With Burn: all its Burn hits now, and every other enemy gets that much.",
+ "Ebb": "Each of the next 3 hits on this enemy also Summons this much for the attacker. With Burn: all its Burn hits now and every mage Summons 6. With Tangle: every mage Summons 10.",
+ "Lightning Rod": "Each play this turn deals 3 damage to a random enemy. With Burn: all its Burn hits now, half again as hard. With Ebb: the next 3 cards each deal 8 damage to every enemy. With Tangle: its next attack costs it as much as it deals, up to 20.",
+ "Hemorrhage": "Fills up by this many percent of the enemy’s full HP. Once that reaches the HP it has left, it loses 35% of those.",
+ "Balanced": "You played a Spell card, a Summon card and an Enchantment card this turn."
+};
+const TYPE_WORDS={"Spell": "Takes effect as soon as you play it.", "Summon": "Brings someone to protect a mage.", "Enchantment": "Stays after you play it, for as long as the card says.", "Mythic": "Can lead a deck as its Zenith. Its passive only works then."};
