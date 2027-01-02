@@ -445,8 +445,8 @@ function peek(){
   const c=alt&&mouse&&!root.hidden&&!dialogOpen()&&$('zoom').hidden?document.elementFromPoint(...mouse)?.closest('#decks [data-card]'):null,id=c?.dataset.card||'';
   const p=$('bigCard'),w=$('words');p.hidden=w.hidden=!id;if(!id)return;
   if(p.dataset.id!==id+cost(id)){p.dataset.id=id+cost(id);p.innerHTML=face(id);w.innerHTML=notes(id)}
-  const r=stage.getBoundingClientRect(),right=(mouse[0]-r.left)/r.width<.5,x=right?986:8;
-  p.style.left=x+'px';w.style.left=x+674+'px';
+  const r=stage.getBoundingClientRect(),right=(mouse[0]-r.left)/r.width<.5,x=right?988:28;
+  p.style.left=x+'px';w.style.left=x+544+'px';w.style.top=Math.min(148,1070-w.offsetHeight)+'px';
 }
 addEventListener('mousemove',e=>{mouse=[e.clientX,e.clientY];if(alt!==e.altKey||alt){alt=e.altKey;peek()}});
 addEventListener('blur',()=>{alt=false;peek()});

@@ -8,15 +8,16 @@
 .sign-pic{display:inline-block;flex:none;width:26px;height:26px;background:var(--i) center/contain no-repeat}
 /* painted frames: their soft shadow falls outside the box */
 .framed,#decks :is(.red,.teal,.chip),.panel,.badge{border:0 solid;border-image:url(art/frame_dark.webp) 34 fill/11.33px/6px;color:var(--cream)}
-#decks .red{border-image:url(art/frame_button.webp) 64 fill/21.33px/8px;font:400 31px/1 var(--title);color:var(--bright);text-shadow:var(--low);white-space:nowrap}
+#decks .red{border-image:url(art/frame_keyred.webp) 64 fill/21.33px/8px;font:400 31px/1 var(--title);color:var(--bright);text-shadow:var(--low);white-space:nowrap}
 #decks .panel{border-image:url(art/frame_panel.webp) 137 fill/47.8px/8.4px round}
-#decks :is(.teal,.chip){border-image:url(art/frame_blue.webp) 64 fill/21.33px/8px;padding:6px 10px;font-family:var(--title);font-weight:400;text-shadow:var(--low);white-space:nowrap}
+#decks :is(.teal,.chip){border-image:url(art/frame_key.webp) 64 fill/21.33px/8px;padding:6px 10px;font-family:var(--title);font-weight:400;text-shadow:var(--low);white-space:nowrap}
 /* sewn cloth on the pages: honey, brown under the mana, red once chosen. Its stitches repeat and are never stretched */
-.cloth,#decks .honey{border:0 solid;border-image:url(art/frame_honey.webp) 64 fill/21.33px/8px round}.cloth{pointer-events:none}.cloth.brown{border-image-source:url(art/frame_brown.webp)}.spread:has(.details:not([hidden])) .cloth.top1{display:none}
+.cloth,#decks .honey{border:0 solid;border-image:url(art/frame_honey.webp) 64 fill/21.33px/8px round}.cloth{pointer-events:none}.cloth.brown{border-image-source:url(art/frame_brown.webp)}#decks button.honey{border-image-source:url(art/frame_honeykey.webp)}.spread:has(.details:not([hidden])) .cloth.top1{display:none}
 #decks .honey{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 12px 2px;font:400 25px/1 var(--title);white-space:nowrap}
 #decks .honey:not(:disabled):hover{color:var(--rust);filter:brightness(1.06)}#decks .honey[aria-pressed=true],#decks .honey[aria-pressed=true]:hover:not(:disabled){border-image-source:url(art/frame_sewnred.webp);color:var(--bright)}
-#decks .chip[aria-pressed=true]{border-image:url(art/frame_button.webp) 64 fill/21.33px/8px;color:var(--bright)}
-#decks :is(.red,.teal,.chip):not(:disabled):hover{filter:brightness(1.25);color:var(--bright)}#decks :is(.red,.teal,.chip):not(:disabled):active{filter:brightness(.85)}#decks :is(.red,.teal,.chip):disabled{filter:brightness(.62);opacity:.75;color:#f8efdc80}
+#decks .chip[aria-pressed=true]{border-image:url(art/frame_keyred.webp) 64 fill/21.33px/8px;color:var(--bright)}
+#decks :is(.red,.teal,.chip):not(:disabled):hover{filter:brightness(1.25);color:var(--bright)}#decks :is(.teal,.chip):not(:disabled):active{border-image-source:url(art/frame_keydown.webp);filter:none}#decks .red:not(:disabled):active,#decks .chip[aria-pressed=true]:active{border-image-source:url(art/frame_keyreddown.webp);filter:none}
+#decks button.honey:not(:disabled,[aria-pressed=true]):active{border-image-source:url(art/frame_honeydown.webp);filter:none}#decks :is(.red,.teal,.chip,.honey):not(:disabled):active ink-t{translate:0 1px}#decks :is(.red,.teal,.chip):disabled{filter:brightness(.62);opacity:.75;color:#f8efdc80}
 /* words and signs without a frame: on paper, on dark ground */
 #decks :is(.word,.plink){display:flex;align-items:center;gap:9px;font-family:var(--title);font-weight:400;white-space:nowrap}
 #decks .word:not(:disabled):hover,#decks .word[aria-pressed=true]{color:var(--rust)}#decks .word:disabled{color:#2a191159}
@@ -60,7 +61,7 @@
 .manas{display:flex;align-items:center;gap:10px;font-size:25px}#manas{display:flex;gap:6px}
 #decks .mana{display:grid;place-items:center;width:46px;height:46px;font:400 27px/1 var(--title);color:var(--bright);text-shadow:0 0 3px #0b1a33,0 0 3px #0b1a33,0 1px 3px #0b1a33;background:url(art/mana.webp) center/52px no-repeat}
 #decks .mana:not(:disabled):hover{filter:brightness(1.2)}#decks .mana[aria-pressed=true]{background-size:60px;filter:brightness(1.15)}#decks .mana:disabled{opacity:.4}
-#decks .mana[data-mana="-1"]{width:58px;margin-right:10px;padding-bottom:2px;font-size:24px;color:var(--ink);background:none;border:0 solid;border-image:url(art/frame_honey.webp) 64 fill/21.33px/8px round;text-shadow:none;filter:none}#decks .mana[data-mana="-1"][aria-pressed=true]{border-image-source:url(art/frame_sewnred.webp);color:var(--bright)}
+#decks .mana[data-mana="-1"]{width:58px;margin-right:10px;padding-bottom:2px;font-size:24px;color:var(--ink);background:none;border:0 solid;border-image:url(art/frame_honeykey.webp) 64 fill/21.33px/8px round;text-shadow:none;filter:none}#decks .mana[data-mana="-1"][aria-pressed=true]{border-image-source:url(art/frame_sewnred.webp);color:var(--bright)}
 #pageNo,.sortlabel{display:grid;place-items:center;font-size:25px}#decks .sortlabel{justify-content:end;font-size:25px}.pager .word{justify-content:center}.pager .word .icon{width:26px;height:26px}
 #decks #sort{min-height:0;padding:0 30px 0 4px;border:0;border-radius:4px;background:url(art/down_ink.svg) right 4px center/22px no-repeat;font:400 24px/1 var(--title);color:var(--ink);appearance:none;-webkit-appearance:none;cursor:pointer}#sort:hover{color:var(--rust)}#sort option{background:#0f2236;color:var(--cream)}
 .hintrow{display:flex;align-items:center;gap:9px;font-size:22px;color:var(--inksoft);white-space:nowrap}#decks button.hintrow{font-size:22px;color:var(--ink)}.spread:not(.tall) #hint{width:max-content}.hintrow .icon{width:20px;height:20px}.hintrow.right{justify-content:end}
@@ -104,9 +105,9 @@ aside h2{display:flex;align-items:center;font-size:42px;color:var(--gold);text-s
 .details h4{font-size:27px;line-height:1.35}.details h4:not(:first-child){margin-top:20px!important}.parts p{font-size:25px;line-height:1.36}.parts.long p{font-size:21px}.tallwords{display:none}
 #decks .cost{display:flex;align-items:center;font-size:23px;font-weight:700;font-feature-settings:"lnum"}.limit{display:flex;align-items:center;font-size:22px;color:var(--inksoft)}.pair{display:flex;gap:16px}#decks .pair button{flex:1;font-size:26px}
 /* above everything */
-.peek,.wordbox{position:absolute;z-index:8;pointer-events:none}.peek{top:40px;width:668px;height:1000px;filter:drop-shadow(0 8px 20px #000a)}
-.wordbox{top:48px;width:250px;display:grid;gap:8px}
-.note{border:0 solid;border-image:url(art/frame_blue.webp) 64 fill/21.33px/8px;padding:10px 14px 12px;color:var(--cream)}#decks .note b{display:block;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid #7d6340cc;font:400 26px/1.25 var(--title);color:var(--bright)}#decks .note p{font-size:22px;line-height:1.25}.note small{display:block;margin-top:3px;font-size:20px;line-height:1.25;color:var(--soft)}
+.peek,.wordbox{position:absolute;z-index:8;pointer-events:none}.peek{top:140px;width:534px;height:793px;filter:drop-shadow(0 8px 20px #000a)}
+.wordbox{width:360px;display:grid;gap:10px}
+.note{border:0 solid;border-image:url(art/frame_blue.webp) 64 fill/21.33px/8px;padding:12px 18px 14px;color:var(--cream);background:#03213e;border-radius:9px}#decks .note b{display:block;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid #7d6340cc;font:400 32px/1.25 var(--title);color:var(--bright)}#decks .note p{font-size:28px;line-height:1.25}.note small{display:block;margin-top:4px;font-size:25px;line-height:1.25;color:var(--soft)}
 .shade{position:absolute;inset:-50vh -50vw;z-index:9;display:grid;place-items:center;background:#08050d9e}
 .panel{position:relative;width:866px;min-height:640px;padding:36px 56px 30px;display:flex;flex-direction:column}.panel.small{width:766px;min-height:340px;padding-top:34px}
 .panel header{all:unset;display:flex;align-items:center;justify-content:space-between;min-height:64px}.panel h3{font-size:42px;color:var(--gold);text-shadow:var(--low)}.panel.small h3{font-size:36px}.panel header .sign{width:48px;height:48px;margin-right:-14px}.panel header .icon{width:22px;height:22px}
@@ -170,3 +171,5 @@ ink-t{--half:linear-gradient(#0000,#0000);padding:.14em .08em;margin:-.14em -.08
 ink-t.low{filter:drop-shadow(0 2px 1.5px #07090dbf)}
 ink-t::selection{-webkit-text-fill-color:currentColor}
 @media(forced-colors:active),print{ink-t{background:none;-webkit-text-fill-color:currentColor;filter:none}}
+/* the same ground under every framed button; the cloth of the book has its own colour */
+#decks :is(.teal,.chip),:is(.dark,#mine button,.tools button,#roles button){background:#03203c;border-radius:9px}#decks :is(.red,.chip[aria-pressed=true]),.main,:is(#mine,#roles) button[aria-pressed=true]{background:#8f1610;border-radius:9px}

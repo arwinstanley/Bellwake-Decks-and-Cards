@@ -20,10 +20,11 @@ button{min-height:44px;padding:8px 16px;border-radius:5px;border:2px solid var(-
 button:hover{border-color:var(--ink)}
 :focus-visible{outline:2px solid #8f3216;outline-offset:2px}
 /* the frames of the deck book: navy, red for the main or chosen one, honey cloth on paper */
-.main,.dark,#mine button,.tools button,#roles button{border:0 solid;border-image:url(art/frame_blue.webp) 64 fill/21.33px/8px;background:none;color:#fffaf0;font-family:var(--title);font-weight:400;text-shadow:0 2px 3px #07090dbf}
-.main,#mine button[aria-pressed=true],#roles button[aria-pressed=true]{border-image-source:url(art/frame_button.webp)}.main{font-size:22px}
+.main,.dark,#mine button,.tools button,#roles button{border:0 solid;border-image:url(art/frame_key.webp) 64 fill/21.33px/8px;background:none;color:#fffaf0;font-family:var(--title);font-weight:400;text-shadow:0 2px 3px #07090dbf}
+.main,#mine button[aria-pressed=true],#roles button[aria-pressed=true]{border-image-source:url(art/frame_keyred.webp)}.main{font-size:22px}
 :is(.main,.dark,#mine button,.tools button,#roles button):hover{filter:brightness(1.25)}
-.pick button,#book article button{border:0 solid;border-image:url(art/frame_honey.webp) 64 fill/13px/5px round;background:none;font-family:var(--title);font-weight:400}.pick button:hover,#book article button:hover{color:#8f3216}
+:is(.dark,#mine button,.tools button,#roles button):active{border-image-source:url(art/frame_keydown.webp);filter:none}.main:active,:is(#mine,#roles) button[aria-pressed=true]:active{border-image-source:url(art/frame_keyreddown.webp);filter:none}button:active ink-t{translate:0 1px}
+.pick button,#book article button{border:0 solid;border-image:url(art/frame_honeykey.webp) 64 fill/13px/5px round;background:none;font-family:var(--title);font-weight:400}.pick button:hover,#book article button:hover{color:#8f3216}.pick button:active,#book article button:active{border-image-source:url(art/frame_honeydown.webp)}
 .pick button[aria-pressed=true]{border-image-source:url(art/frame_sewnred.webp);color:#fffaf0}[aria-pressed=true]>.swatch{box-shadow:0 0 0 1.5px #fffaf0cc}
 button:disabled{opacity:.5;cursor:default}
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:13px 24px;background:#120b09;border-bottom:2px solid #7d633e}
