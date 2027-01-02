@@ -2,7 +2,7 @@
 const NOTES=[
  {
   "id": "2027-01-02-starter-cards",
-  "time": "2027-01-02T02:44:20Z",
+  "time": "2027-01-02T03:20:28Z",
   "title": "Bellwake Update: Starter Cards",
   "html": "<div>The cards of the seven starter decks are easier to tell apart from the rest.</div><div class=\"gap\"></div><hr><div class=\"gap\"></div><h2>Card Changes</h2><div class=\"gap\"></div><div><b>Starter cards</b> · 28 cards, 4 in each school  </div><ul><li>New rarity: Common → Starter</li><li>New look: no seal between the picture and the name.</li><li>Mythics in the starter decks keep their seal and their rarity.</li><li>What the cards do and how many copies you can use stay the same.</li></ul><div class=\"gap\"></div><hr><div class=\"gap\"></div><h2>Card Website</h2><div class=\"gap\"></div><ul><li>New: the Starter filter under Rarity. Common now shows only Common cards outside the starter decks.</li><li>Fixed an issue where your school covered the Patch notes button in a narrower window.</li></ul>"
  },
