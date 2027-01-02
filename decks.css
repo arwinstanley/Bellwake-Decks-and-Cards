@@ -164,10 +164,9 @@ aside h2{display:flex;align-items:center;font-size:42px;color:var(--gold);text-s
 #decks .phonebar button{display:flex;align-items:center;justify-content:center;gap:10px;height:60px;font:400 22px/1 var(--title);opacity:.75}#decks .phonebar button[aria-current]{opacity:1;color:var(--gold);box-shadow:inset 0 3px var(--gold)}#decks .phonebar b{font-weight:400}.phonebar .ready{color:var(--sea)}
 @media(max-height:480px){.tall .top{position:static}}
 
-/* the ink brush in all lettering (brush.js): strokes and a darker foot over the letters' own colour. In the small boxes half as strong */
-ink-t{--half:linear-gradient(#0000,#0000);padding:.14em .08em;margin:-.14em -.08em;-webkit-text-fill-color:#0000;text-shadow:none;
+/* the ink brush in all lettering (brush.js): strokes and a darker foot over the letters' own colour, at half strength */
+ink-t{--half:linear-gradient(color-mix(in srgb,currentColor 50%,#0000),color-mix(in srgb,currentColor 50%,#0000));padding:.14em .08em;margin:-.14em -.08em;-webkit-text-fill-color:#0000;text-shadow:none;
  background:var(--half),url(art/brush.webp) 0 0/480px,linear-gradient(#70462200 35%,#70462240),linear-gradient(currentColor,currentColor);-webkit-background-clip:text;background-clip:text}
-.note ink-t{--half:linear-gradient(color-mix(in srgb,currentColor 50%,#0000),color-mix(in srgb,currentColor 50%,#0000))}
 ink-t.low{filter:drop-shadow(0 2px 1.5px #07090dbf)}
 ink-t::selection{-webkit-text-fill-color:currentColor}
 @media(forced-colors:active),print{ink-t{background:none;-webkit-text-fill-color:currentColor;filter:none}}

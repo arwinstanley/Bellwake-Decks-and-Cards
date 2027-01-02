@@ -4,7 +4,7 @@ const NOTES=[
   "id": "2027-01-02-website-boxes",
   "time": "2027-01-02T00:24:23Z",
   "title": "Card Website: Keywords Explained & Painted Lettering",
-  "html": "<div>Every card on the website now explains its own keywords. The lettering on all pages is painted with a brush.</div><div class=\"gap\"></div><hr><div class=\"gap\"></div><h2>Card Website</h2><div class=\"gap\"></div><ul><li>New: hold Alt over a card in the collection. Boxes on its right explain the type of card and each keyword on it.</li><li>New: on a phone, the same boxes stand below the card&#x27;s text when you open it.</li><li>New: the boxes also say what a debuff does together with another one.</li><li>Buttons are now shaded and sink when you press them.</li><li>All lettering is now painted with brush strokes.</li></ul>"
+  "html": "<div>Every card on the website now explains its own keywords. The lettering on all pages is painted with a brush.</div><div class=\"gap\"></div><hr><div class=\"gap\"></div><h2>Card Website</h2><div class=\"gap\"></div><ul><li>New: hold Alt over a card in the collection. Boxes on its right explain the type of card and each keyword on it.</li><li>New: on a phone, the same boxes stand below the card&#x27;s text when you open it.</li><li>New: the boxes also say what a debuff does together with another one.</li><li>Buttons are now shaded and sink when you press them.</li><li>All lettering is now painted with light brush strokes.</li></ul>"
  },
  {
   "id": "2027-01-01-new-cards",
